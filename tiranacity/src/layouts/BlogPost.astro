@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from '../components/FormattedDate.astro';
+import { getLocale, getMessages } from '../i18n';
+import BaseLayout from './BaseLayout.astro';
+import styles from './BlogPost.module.css';
+
+type Props = CollectionEntry<'blog'>['data'];
+
+const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+---
+
+<BaseLayout title={title} description={description} image={heroImage}>
+	<article class={styles.article} lang={locale === 'sq' ? 'en' : undefined}>
+		{
+			heroImage && (
+				<div class={styles.hero}>
+					<Image width={1020} height={510} src={heroImage} alt="" />
+				</div>
+			)
+		}
+		<div class={styles.prose}>
+			<div class={styles.title}>
+				<p class={styles.date}>
+					<FormattedDate date={pubDate} />
+				</p>
+				{
+					updatedDate && (
+						<p class={styles.updated}>
+							{t.lastUpdated} <FormattedDate date={updatedDate} />
+						</p>
+					)
+				}
+				<h1>{title}</h1>
+			</div>
+			<slot />
+		</div>
+	</article>
+</BaseLayout>

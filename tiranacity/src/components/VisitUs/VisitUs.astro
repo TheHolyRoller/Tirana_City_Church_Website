@@ -1,0 +1,30 @@
+---
+import {
+	CHURCH_ADDRESS,
+	MAPS_DIRECTIONS_URL,
+	MAPS_EMBED_URL,
+	MAPS_PLACE_URL,
+} from '../../consts';
+import { getLocale, getMessages } from '../../i18n';
+import styles from './VisitUs.module.css';
+
+const t = getMessages(getLocale(Astro.url));
+---
+
+<section class={styles.section} aria-labelledby="visit-heading">
+	<div class={styles.inner}>
+		<h2 id="visit-heading" class={styles.heading}>{t.visitHeading}</h2>
+		<div class={styles.mapWrap}>
+			<iframe
+				class={styles.map}
+				title={t.mapTitle}
+				src={MAPS_EMBED_URL}
+				loading="lazy"
+				referrerpolicy="no-referrer-when-downgrade"></iframe>
+		</div>
+		<p class={styles.address}>
+			<a href={MAPS_PLACE_URL}>{CHURCH_ADDRESS}</a>
+		</p>
+		<a class={styles.button} href={MAPS_DIRECTIONS_URL}>{t.visitDirections}</a>
+	</div>
+</section>

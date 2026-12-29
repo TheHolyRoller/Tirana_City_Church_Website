@@ -1,0 +1,23 @@
+---
+import { getLocale, getMessages } from '../../i18n';
+import styles from './CoreValues.module.css';
+
+const t = getMessages(getLocale(Astro.url));
+---
+
+<section class={styles.section} aria-labelledby="values-heading">
+	<div class={styles.inner}>
+		<h2 id="values-heading" class={styles.heading}>{t.valuesHeading}</h2>
+		<ol class={styles.grid}>
+			{
+				t.values.map((value) => (
+					<li class={styles.card}>
+						<h3 class={styles.title}>{value.title}</h3>
+						<p class={styles.text}>{value.text}</p>
+						<p class={styles.number}>{value.number}</p>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+</section>

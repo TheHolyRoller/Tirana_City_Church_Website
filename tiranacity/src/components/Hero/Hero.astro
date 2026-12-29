@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import heroImage from '../../assets/images/hero-worship.png';
+import { getLocale, getMessages } from '../../i18n';
+import styles from './Hero.module.css';
+
+const t = getMessages(getLocale(Astro.url));
+---
+
+<section class={styles.hero} aria-labelledby="hero-heading">
+	<div class={styles.inner}>
+		<h1 id="hero-heading" class={styles.heading}>{t.heroTitle}</h1>
+		<Image
+			class={styles.image}
+			src={heroImage}
+			alt={t.heroAlt}
+			widths={[400, 800, 1200]}
+			sizes="(min-width: 48rem) 28rem, 80vw"
+		/>
+		<p class={styles.heading}>{t.heroSubtitle}</p>
+	</div>
+</section>

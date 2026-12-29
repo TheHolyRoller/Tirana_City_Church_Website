@@ -1,0 +1,24 @@
+.article {
+	background: var(--color-bg);
+}
+
+.hero {
+	display: block;
+	width: min(100% - 2 * var(--gutter), var(--container-max));
+	max-height: 28rem;
+	margin-inline: auto;
+	object-fit: cover;
+}
+
+.prose {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-6);
+	width: min(100% - 2 * var(--gutter), var(--measure));
+	margin-inline: auto;
+	padding-block: var(--space-section);
+}
+
+.prose h1 {
+	font-size: var(--text-3xl);
+}

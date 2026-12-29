@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import prayerImage from '../../assets/images/prayer.jpg';
+import { getLocale, getMessages, localizePath } from '../../i18n';
+import styles from './PrayerGroups.module.css';
+
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+const contactHref = `${localizePath('/', locale).replace(/\/$/, '')}/#contact`;
+---
+
+<section class={styles.section} aria-labelledby="prayer-heading">
+	<div class={styles.inner}>
+		<h2 id="prayer-heading" class={styles.heading} aria-label={t.prayerHeading}>
+			<span class={styles.prayer}>{t.prayerWord}</span>
+			{' '}
+			<span class={styles.groups}>{t.groupsWord}</span>
+		</h2>
+		<div class={styles.copy}>
+			<p class={styles.lead}>{t.prayerLead}</p>
+			<p class={styles.time}>{t.prayerTime}</p>
+			<blockquote class={styles.quote}>
+				<p class={styles.text}>{t.prayerQuote}</p>
+				<footer class={styles.cite}>
+					<cite>{t.prayerCite}</cite>
+				</footer>
+			</blockquote>
+			<a class={styles.button} href={contactHref}>{t.join}</a>
+		</div>
+		<Image
+			class={styles.image}
+			src={prayerImage}
+			alt={t.prayerAlt}
+			widths={[480, 800, 1200]}
+			sizes="(min-width: 64rem) 28rem, 100vw"
+		/>
+	</div>
+</section>

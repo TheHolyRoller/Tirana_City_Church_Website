@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import ArticleCard from '../../components/ArticleCard/ArticleCard.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_TITLE } from '../../consts';
+import { getLocale, getMessages, localizePath } from '../../i18n';
+import styles from './blog.module.css';
+
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+const posts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<BaseLayout title={`${t.blogTitle} | ${SITE_TITLE}`} description={t.blogDescription}>
+	<section class={styles.section} aria-labelledby="blog-heading">
+		<div class={styles.inner}>
+			<h1 id="blog-heading" class={styles.heading}>{t.blogTitle}</h1>
+			<ul class={styles.list}>
+				{
+					posts.map((post) => (
+						<li>
+							<ArticleCard
+								title={post.data.title}
+								href={localizePath(`/blog/${post.id}/`, locale)}
+								date={post.data.pubDate}
+								image={post.data.heroImage}
+							/>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+</BaseLayout>

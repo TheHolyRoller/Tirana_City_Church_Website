@@ -1,0 +1,30 @@
+---
+import { Image } from 'astro:assets';
+import sermonImage from '../../assets/images/sermon-speaker.png';
+import { getLocale, getMessages, localizePath } from '../../i18n';
+import styles from './Sermons.module.css';
+
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+---
+
+<section class={styles.section} aria-labelledby="sermons-heading">
+	<div class={styles.inner}>
+		<div class={styles.copy}>
+			<h2 id="sermons-heading" class={styles.heading}>{t.sermonsHeading}</h2>
+			<p class={styles.text}>
+				{t.sermonsText}
+				{' '}
+				{'{pastor}'}
+			</p>
+			<a class={styles.link} href={localizePath('/blog', locale)}>{t.sermonsLink}</a>
+		</div>
+		<Image
+			class={styles.image}
+			src={sermonImage}
+			alt={t.sermonsAlt}
+			widths={[480, 800, 1200]}
+			sizes="(min-width: 64rem) 28rem, 100vw"
+		/>
+	</div>
+</section>

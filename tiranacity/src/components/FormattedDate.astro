@@ -1,0 +1,18 @@
+---
+import { getLocale, getMessages } from '../i18n';
+
+interface Props {
+	date: Date;
+}
+
+const { date } = Astro.props;
+const t = getMessages(getLocale(Astro.url));
+---
+
+<time datetime={date.toISOString()}>
+	{date.toLocaleDateString(t.dateLocale, {
+		year: 'numeric',
+		month: 'short',
+		day: 'numeric',
+	})}
+</time>

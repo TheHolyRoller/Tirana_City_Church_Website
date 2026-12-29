@@ -1,0 +1,23 @@
+---
+import { getLocale, getMessages } from '../../i18n';
+import styles from './ServiceSchedule.module.css';
+
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+---
+
+<section class:list={[styles.section, locale === 'sq' && styles.compactHeading]} aria-labelledby="schedule-heading">
+	<div class={styles.inner}>
+		<h2 id="schedule-heading" class={styles.heading}>{t.scheduleHeading}</h2>
+		<ol class={styles.list}>
+			{
+				t.scheduleItems.map((item) => (
+					<li class={styles.item}>
+						<span>{item.label}</span>
+						<span>{item.time}</span>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+</section>

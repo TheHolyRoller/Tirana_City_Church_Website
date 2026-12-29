@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_TITLE } from '../consts';
+import { getLocale, getMessages, localizePath } from '../i18n';
+import styles from './about.module.css';
+
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+---
+
+<BaseLayout title={`${t.notFoundTitle} | ${SITE_TITLE}`} description={t.notFoundDescription}>
+	<section class={styles.prose}>
+		<h1>{t.notFoundTitle}</h1>
+		<p>
+			{t.notFoundBefore}{' '}
+			<a href={localizePath('/', locale)}>{t.notFoundHome}</a>
+			{' '}
+			{t.notFoundMiddle}{' '}
+			<a href={localizePath('/blog', locale)}>{t.notFoundBlog}</a>{t.notFoundAfter}
+		</p>
+	</section>
+</BaseLayout>

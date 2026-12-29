@@ -1,0 +1,37 @@
+.hero {
+	padding: var(--space-section) var(--gutter);
+	background: var(--color-bg);
+}
+
+.inner {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-8);
+	width: min(100%, var(--container-max));
+	margin-inline: auto;
+	text-align: center;
+}
+
+.heading {
+	font-family: var(--font-heading);
+	font-size: var(--text-hero);
+	font-weight: 400;
+	line-height: var(--leading-tight);
+}
+
+.image {
+	width: min(100%, 22rem);
+	aspect-ratio: 2731 / 4096;
+	object-fit: cover;
+}
+
+@media (min-width: 48rem) {
+	.inner {
+		gap: var(--space-12);
+	}
+
+	.image {
+		width: min(100%, 26rem);
+	}
+}

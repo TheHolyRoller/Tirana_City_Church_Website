@@ -1,0 +1,17 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../../assets/images/logo.png';
+import { SITE_TITLE } from '../../consts';
+import { getLocale, getMessages } from '../../i18n';
+import styles from './BelongingGrid.module.css';
+
+const t = getMessages(getLocale(Astro.url));
+---
+
+<section class={styles.section} aria-labelledby="belonging-heading">
+	<h2 id="belonging-heading" class={styles.hidden}>{t.belongingHeading}</h2>
+	<div class={styles.grid}>
+		{t.belongingItems.map((item) => <p class={styles.item}>{item}</p>)}
+		<Image class={styles.logo} src={logo} alt={SITE_TITLE} width={120} height={120} />
+	</div>
+</section>

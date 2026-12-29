@@ -1,0 +1,31 @@
+---
+import { Image } from 'astro:assets';
+import healingImage from '../../assets/images/healing.jpg';
+import { getLocale, getMessages } from '../../i18n';
+import styles from './Healing.module.css';
+
+const t = getMessages(getLocale(Astro.url));
+---
+
+<section class={styles.section} aria-labelledby="healing-heading">
+	<div class={styles.inner}>
+		<h2 id="healing-heading" class={styles.heading}>
+			{t.healingBefore}{' '}
+			<span class={styles.accent}>{t.healingAccent}</span>
+			{' '}
+			{t.healingAfter}
+		</h2>
+		<div class={styles.figure}>
+			<Image
+				class={styles.image}
+				src={healingImage}
+				alt={t.healingAlt}
+				widths={[480, 800, 1200]}
+				sizes="(min-width: 48rem) 56rem, 100vw"
+			/>
+			<ul class={styles.parts}>
+				{t.healingParts.map((part) => <li class={styles.part}>{part}</li>)}
+			</ul>
+		</div>
+	</div>
+</section>

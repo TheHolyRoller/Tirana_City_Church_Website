@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import familyImage from '../../assets/images/family-welcome.png';
+import { getLocale, getMessages } from '../../i18n';
+import styles from './FamilyCards.module.css';
+
+const t = getMessages(getLocale(Astro.url));
+---
+
+<section class={styles.section} aria-labelledby="family-heading">
+	<div class={styles.inner}>
+		<h2 id="family-heading" class={styles.heading}>{t.familyHeading}</h2>
+		<ul class={styles.grid}>
+			{
+				t.familyCards.map((card) => (
+					<li>
+						<article class={styles.card}>
+							<Image
+								class={styles.image}
+								src={familyImage}
+								alt=""
+								widths={[400, 800]}
+								sizes="(min-width: 64rem) 24rem, 100vw"
+							/>
+							<div class={styles.caption}>
+								<h3 class={styles.title}>{card.title}</h3>
+								<p class={styles.text}>{card.text}</p>
+							</div>
+						</article>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</section>

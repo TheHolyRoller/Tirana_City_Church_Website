@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../../assets/images/logo.png';
+import { SITE_TITLE } from '../../consts';
+import { getLocale, getMessages, localizePath } from '../../i18n';
+import styles from './Header.module.css';
+
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+const homeHref = localizePath('/', locale);
+const contactHref = `${homeHref === '/' ? '' : homeHref.replace(/\/$/, '')}/#contact`;
+const englishHref = localizePath(Astro.url.pathname, 'en');
+const albanianHref = localizePath(Astro.url.pathname, 'sq');
+---
+
+<header class={styles.header}>
+	<nav class={styles.nav} aria-label="Primary">
+		<div class={styles.lang} role="group" aria-label={t.language}>
+			{
+				locale === 'en' ? (
+					<span aria-current="true" lang="en">EN</span>
+				) : (
+					<a href={englishHref} hreflang="en" lang="en">EN</a>
+				)
+			}
+			{
+				locale === 'sq' ? (
+					<span aria-current="true" lang="sq">SQ</span>
+				) : (
+					<a href={albanianHref} hreflang="sq" lang="sq">SQ</a>
+				)
+			}
+		</div>
+		<a class={styles.logoLink} href={homeHref} aria-label={SITE_TITLE}>
+			<Image class={styles.logo} src={logo} alt="" width={128} height={128} />
+		</a>
+		<a class={styles.contact} href={contactHref}>{t.contact}</a>
+	</nav>
+</header>

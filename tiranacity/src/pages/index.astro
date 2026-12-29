@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BelongingGrid from '../components/BelongingGrid/BelongingGrid.astro';
+import Contact from '../components/Contact/Contact.astro';
+import CoreValues from '../components/CoreValues/CoreValues.astro';
+import FamilyCards from '../components/FamilyCards/FamilyCards.astro';
+import Faq from '../components/Faq/Faq.astro';
+import Healing from '../components/Healing/Healing.astro';
+import Hero from '../components/Hero/Hero.astro';
+import PrayerGroups from '../components/PrayerGroups/PrayerGroups.astro';
+import Sermons from '../components/Sermons/Sermons.astro';
+import ServiceSchedule from '../components/ServiceSchedule/ServiceSchedule.astro';
+import SundayMornings from '../components/SundayMornings/SundayMornings.astro';
+import VisitUs from '../components/VisitUs/VisitUs.astro';
+import { CHURCH_ADDRESS, CHURCH_PHONE, SITE_TITLE } from '../consts';
+import { getLocale, getMessages } from '../i18n';
+
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+
+const schema = {
+	'@context': 'https://schema.org',
+	'@type': 'Church',
+	name: SITE_TITLE,
+	description: t.siteDescription,
+	inLanguage: locale,
+	telephone: CHURCH_PHONE,
+	address: CHURCH_ADDRESS,
+	url: Astro.site?.href,
+};
+---
+
+<BaseLayout title={SITE_TITLE} description={t.siteDescription}>
+	<Hero />
+	<FamilyCards />
+	<Sermons />
+	<Healing />
+	<SundayMornings />
+	<ServiceSchedule />
+	<BelongingGrid />
+	<PrayerGroups />
+	<CoreValues />
+	<VisitUs />
+	<Contact />
+	<Faq />
+	<script type="application/ld+json" is:inline set:html={JSON.stringify(schema).replace(/</g, '\\u003c')}></script>
+</BaseLayout>

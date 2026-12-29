@@ -1,0 +1,29 @@
+---
+import { getLocale, getMessages } from '../../i18n';
+import styles from './Faq.module.css';
+
+const t = getMessages(getLocale(Astro.url));
+---
+
+<section class={styles.section} aria-labelledby="faq-heading">
+	<div class={styles.inner}>
+		<h2 id="faq-heading" class={styles.heading}>{t.faqHeading}</h2>
+		<div class={styles.list}>
+			<p class={styles.mark} aria-hidden="true">?</p>
+			{
+				t.faqItems.map((item) => (
+					<article class={styles.item}>
+						<div class={styles.block}>
+							<p class={styles.label}>{t.faqQuestionLabel}</p>
+							<h3 class={styles.question}>{item.question}</h3>
+						</div>
+						<div class={styles.block}>
+							<p class={styles.label}>{t.faqAnswerLabel}</p>
+							<p class={styles.answer}>{item.answer}</p>
+						</div>
+					</article>
+				))
+			}
+		</div>
+	</div>
+</section>

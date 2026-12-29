@@ -1,0 +1,20 @@
+---
+import { CHURCH_PHONE, CHURCH_PHONE_HREF, CHURCH_WEBSITE } from '../../consts';
+import { getLocale, getMessages } from '../../i18n';
+import styles from './Contact.module.css';
+
+const t = getMessages(getLocale(Astro.url));
+---
+
+<section class={styles.section} id="contact" aria-labelledby="contact-heading">
+	<div class={styles.inner}>
+		<h2 id="contact-heading" class={styles.heading}>{t.contact}</h2>
+		<p class={styles.detail}>
+			{t.telLabel}{' '}
+			<a href={CHURCH_PHONE_HREF}>{CHURCH_PHONE}</a>
+		</p>
+		<p class={styles.detail}>
+			<a href={CHURCH_WEBSITE}>tiranacitychurch.com</a>
+		</p>
+	</div>
+</section>

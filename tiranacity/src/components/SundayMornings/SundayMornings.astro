@@ -1,0 +1,15 @@
+---
+import { MAPS_DIRECTIONS_URL } from '../../consts';
+import { getLocale, getMessages } from '../../i18n';
+import styles from './SundayMornings.module.css';
+
+const t = getMessages(getLocale(Astro.url));
+---
+
+<section class={styles.section} aria-labelledby="sunday-heading">
+	<div class={styles.card}>
+		<h2 id="sunday-heading" class={styles.heading}>{t.sundayHeading}</h2>
+		<p class={styles.time}>10:30-12:30</p>
+		<a class={styles.button} href={MAPS_DIRECTIONS_URL}>{t.directions}</a>
+	</div>
+</section>

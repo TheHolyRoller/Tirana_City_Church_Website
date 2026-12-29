@@ -1,0 +1,5 @@
+tiranacity/node_modules/
+tiranacity/dist/
+tiranacity/.astro/
+tiranacity/.env
+tiranacity/.env.production

@@ -1,0 +1,29 @@
+.section {
+	background: var(--color-bg);
+	padding: var(--space-section) var(--gutter);
+}
+
+.inner {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-8);
+	width: min(100%, var(--container-max));
+	margin-inline: auto;
+}
+
+.heading {
+	font-size: var(--text-3xl);
+}
+
+.list {
+	display: grid;
+	gap: var(--space-6);
+	list-style: none;
+	padding: 0;
+}
+
+@media (min-width: 48rem) {
+	.list {
+		grid-template-columns: 1fr 1fr;
+	}
+}
