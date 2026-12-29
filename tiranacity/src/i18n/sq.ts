@@ -33,7 +33,10 @@ export const sq: Messages = {
 	prayerRequests: 'Kërkesat për lutje',
 	prayerPageTitle: 'Kërkesat për lutje',
 	prayerPageDescription:
-		'Dërgoni një kërkesë lutjeje te Tirana City Church dhe shihni kërkesat e ndara me bashkësinë.',
+		'Shihni kërkesat për lutje të ndara me bashkësinë e Tirana City Church.',
+	prayerPageLead: 'Këto kërkesa u ndanë me të gjithë bashkësinë.',
+	prayerPageImageAlt: 'Të rinj që mbajnë duart dhe kanë kokën ulur gjatë lutjes',
+	prayerSendRequest: 'Dërgo një kërkesë lutjeje',
 	siteDescription:
 		'Gjeni bashkësinë tuaj dhe rrituni në besim në Tirana City Church, Kisha e Pentakostit.',
 	heroTitle: 'Gjeni bashkësinë tuaj',

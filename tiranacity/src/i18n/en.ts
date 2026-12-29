@@ -31,7 +31,10 @@ export const en = {
 	prayerRequests: 'Prayer requests',
 	prayerPageTitle: 'Prayer requests',
 	prayerPageDescription:
-		'Send a prayer request to Tirana City Church and see requests shared with the congregation.',
+		'See prayer requests shared with the Tirana City Church congregation.',
+	prayerPageLead: 'These requests were shared with the whole congregation.',
+	prayerPageImageAlt: 'Young people holding hands with heads bowed during prayer',
+	prayerSendRequest: 'Send a prayer request',
 	siteDescription:
 		'Find your tribe and grow in faith at Tirana City Church, Church of Pentecost.',
 	heroTitle: 'Find your Tribe',

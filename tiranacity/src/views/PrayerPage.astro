@@ -1,5 +1,7 @@
 ---
-import Contact from '../components/Contact/Contact.astro';
+import prayerImage from '../assets/images/prayer.jpg';
+import PageIntro from '../components/PageIntro/PageIntro.astro';
+import PrayerBoard from '../components/PrayerBoard/PrayerBoard.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_TITLE } from '../consts';
 import { getLocale, getMessages } from '../i18n';
@@ -8,5 +10,11 @@ const t = getMessages(getLocale(Astro.url));
 ---
 
 <BaseLayout title={`${t.prayerPageTitle} | ${SITE_TITLE}`} description={t.prayerPageDescription}>
-	<Contact headingLevel="h1" />
+	<PageIntro
+		title={t.prayerPageTitle}
+		lead={t.prayerPageLead}
+		image={prayerImage}
+		alt={t.prayerPageImageAlt}
+	/>
+	<PrayerBoard />
 </BaseLayout>
