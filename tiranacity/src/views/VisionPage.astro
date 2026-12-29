@@ -1,0 +1,41 @@
+---
+import worshipLeaders from '../assets/images/church/IMG_9881.jpg';
+import worship from '../assets/images/church/IMG_8343.jpg';
+import family from '../assets/images/church/IMG_1001.jpg';
+import congregation from '../assets/images/church/IMG_0935.jpg';
+import PageIntro from '../components/PageIntro/PageIntro.astro';
+import SplitStory from '../components/SplitStory/SplitStory.astro';
+import StoryLinks from '../components/StoryLinks/StoryLinks.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_TITLE } from '../consts';
+import { getLocale, getMessages } from '../i18n';
+
+const t = getMessages(getLocale(Astro.url));
+---
+
+<BaseLayout title={`${t.visionTitle} | ${SITE_TITLE}`} description={t.visionDescription}>
+	<PageIntro title={t.visionTitle} lead={t.visionLead} image={worshipLeaders} alt={t.galleryAlts[1]} />
+	<SplitStory
+		heading={t.visionCultureTitle}
+		text={t.visionCulture}
+		image={congregation}
+		alt={t.galleryAlts[0]}
+		headingId="vision-culture"
+	/>
+	<SplitStory
+		heading={t.visionTiranaTitle}
+		text={t.visionTirana}
+		image={family}
+		alt={t.galleryAlts[3]}
+		headingId="vision-tirana"
+		reverse
+	/>
+	<SplitStory
+		heading={t.visionChurchTitle}
+		text={t.visionChurch}
+		image={worship}
+		alt={t.heroAlt}
+		headingId="vision-church"
+	/>
+	<StoryLinks />
+</BaseLayout>

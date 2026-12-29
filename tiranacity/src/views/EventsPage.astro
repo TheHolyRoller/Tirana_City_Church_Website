@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import EventCard from '../components/EventCard/EventCard.astro';
+import { eventsPageImage, fallbackEventImage } from '../data/events';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_TITLE } from '../consts';
+import { getLocale, getMessages, localizePath } from '../i18n';
+import { getSiteEvents } from '../lib/events-api';
+import styles from './EventsPage.module.css';
+
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+const events = await getSiteEvents(locale);
+---
+
+<BaseLayout title={`${t.eventsTitle} | ${SITE_TITLE}`} description={t.eventsDescription}>
+	<section class={styles.intro} aria-labelledby="events-page-heading">
+		<div class={styles.introInner}>
+			<div class={styles.copy}>
+				<h1 id="events-page-heading" class={styles.heading}>{t.eventsTitle}</h1>
+				<p class={styles.lead}>{t.eventsLead}</p>
+			</div>
+			<Image
+				class={styles.image}
+				src={eventsPageImage}
+				alt={t.eventsImageAlt}
+				widths={[480, 800, 1200]}
+				sizes="(min-width: 64rem) 28rem, 100vw"
+			/>
+		</div>
+	</section>
+	<section class={styles.listSection} aria-labelledby="events-list-heading">
+		<div class={styles.listInner}>
+			<h2 id="events-list-heading" class={styles.listHeading}>{t.eventsListHeading}</h2>
+			{
+				events.length > 0 ? (
+					<ul class={styles.list}>
+						{events.map((event) => (
+							<li>
+								<EventCard
+									title={event.title}
+									summary={event.summary}
+									location={event.location}
+									date={event.date}
+									time={event.time}
+									href={localizePath(`/events/${event.slug}/`, locale)}
+									image={fallbackEventImage}
+									imageUrl={event.imageUrl}
+									alt={event.imageAlt}
+									detailsLabel={t.eventDetails}
+									locationLabel={t.eventLocationLabel}
+									dateLabel={t.eventDateLabel}
+									timeLabel={t.eventTimeLabel}
+									headingLevel="h3"
+								/>
+							</li>
+						))}
+					</ul>
+				) : (
+					<p class={styles.empty}>{t.eventsEmpty}</p>
+				)
+			}
+		</div>
+	</section>
+</BaseLayout>

@@ -1,0 +1,110 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import styles from './EventCard.module.css';
+
+interface Props {
+	title: string;
+	summary: string;
+	location: string;
+	date: string;
+	time: string;
+	href: string;
+	image: ImageMetadata;
+	imageUrl?: string | null;
+	alt: string;
+	detailsLabel: string;
+	locationLabel: string;
+	dateLabel: string;
+	timeLabel: string;
+	headingLevel?: 'h2' | 'h3';
+}
+
+const {
+	title,
+	summary,
+	location,
+	date,
+	time,
+	href,
+	image,
+	imageUrl,
+	alt,
+	detailsLabel,
+	locationLabel,
+	dateLabel,
+	timeLabel,
+	headingLevel: Heading = 'h2',
+} = Astro.props;
+---
+
+<article class={styles.card}>
+	{
+		imageUrl ? (
+			<img class={styles.image} src={imageUrl} alt={alt} width="800" height="600" loading="lazy" />
+		) : (
+			<Image
+				class={styles.image}
+				src={image}
+				alt={alt}
+				widths={[360, 560, 800]}
+				sizes="(min-width: 48rem) 12rem, 100vw"
+			/>
+		)
+	}
+	<div class={styles.body}>
+		<ul class={styles.meta}>
+			<li>
+				<svg class={styles.icon} viewBox="0 0 16 20" aria-hidden="true" focusable="false">
+					<path
+						d="M7.12319 18.3252C5.24448 16.7869 1 12.7747 1 7.92285C1 6.08674 1.7375 4.32616 3.05025 3.02783C4.36301 1.7295 6.14357 1 8.00008 1C9.8566 1 11.637 1.72939 12.9497 3.02772C14.2625 4.32605 14.9999 6.08718 14.9999 7.9233C14.9999 12.7751 10.7557 16.7871 8.87695 18.3254C8.60707 18.5463 8.47197 18.6567 8.271 18.7132C8.1148 18.7572 7.88491 18.7572 7.72871 18.7132C7.52811 18.6568 7.39206 18.5454 7.12319 18.3252ZM8 9C6.89543 9 6 8.10457 6 7C6 5.89543 6.89543 5 8 5C9.10457 5 10 5.89543 10 7C10 8.10457 9.10457 9 8 9Z"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"></path>
+				</svg>
+				<span class="visuallyHidden">{locationLabel}</span>
+				<span>{location}</span>
+			</li>
+			<li>
+				<svg class={styles.icon} viewBox="0 0 18 20" aria-hidden="true" focusable="false">
+					<path
+						d="M1 7H17M1 7V15.8002C1 16.9203 1 17.4801 1.21799 17.9079C1.40974 18.2842 1.71547 18.5905 2.0918 18.7822C2.5192 19 3.079 19 4.19691 19H13.8031C14.921 19 15.48 19 15.9074 18.7822C16.2837 18.5905 16.5905 18.2842 16.7822 17.9079C17 17.4805 17 16.9215 17 15.8036V7M1 7V6.2002C1 5.08009 1 4.51962 1.21799 4.0918C1.40974 3.71547 1.71547 3.40973 2.0918 3.21799C2.51962 3 3.08009 3 4.2002 3H5M17 7V6.19691C17 5.07899 17 4.5192 16.7822 4.0918C16.5905 3.71547 16.2837 3.40973 15.9074 3.21799C15.4796 3 14.9203 3 13.8002 3H13M13 1V3M13 3H5M5 1V3"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"></path>
+				</svg>
+				<span class="visuallyHidden">{dateLabel}</span>
+				<span>{date}</span>
+			</li>
+			<li>
+				<svg class={styles.icon} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+					<path
+						d="M10 5V10H15M10 19C5.02944 19 1 14.9706 1 10C1 5.02944 5.02944 1 10 1C14.9706 1 19 5.02944 19 10C19 14.9706 14.9706 19 10 19Z"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"></path>
+				</svg>
+				<span class="visuallyHidden">{timeLabel}</span>
+				<span>{time}</span>
+			</li>
+		</ul>
+		<Heading class={styles.title}>
+			<a class={styles.titleLink} href={href}>{title}</a>
+		</Heading>
+		<p class={styles.summary}>{summary}</p>
+		<a class={styles.cta} href={href}>
+			{detailsLabel}
+			<svg class={styles.arrow} viewBox="0 0 14 10" aria-hidden="true" focusable="false">
+				<path
+					d="M8.19526 0.195262C8.45561 -0.0650874 8.87772 -0.0650874 9.13807 0.195262L13.1381 4.19526C13.3984 4.45561 13.3984 4.87772 13.1381 5.13807L9.13807 9.13807C8.87772 9.39842 8.45561 9.39842 8.19526 9.13807C7.93491 8.87772 7.93491 8.45561 8.19526 8.19526L11.0572 5.33333H0.666667C0.298477 5.33333 0 5.03486 0 4.66667C0 4.29848 0.298477 4 0.666667 4H11.0572L8.19526 1.13807C7.93491 0.877722 7.93491 0.455612 8.19526 0.195262Z"
+					fill="currentColor"></path>
+			</svg>
+		</a>
+	</div>
+</article>

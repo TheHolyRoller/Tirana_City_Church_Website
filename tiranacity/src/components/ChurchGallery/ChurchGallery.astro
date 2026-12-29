@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import congregation from '../../assets/images/church/IMG_0935.jpg';
+import worshipLeaders from '../../assets/images/church/IMG_9881.jpg';
+import listening from '../../assets/images/church/IMG_9907.jpg';
+import family from '../../assets/images/church/IMG_1001.jpg';
+import { getLocale, getMessages } from '../../i18n';
+import styles from './ChurchGallery.module.css';
+
+const t = getMessages(getLocale(Astro.url));
+const photos = [
+	{ src: congregation, alt: t.galleryAlts[0] },
+	{ src: worshipLeaders, alt: t.galleryAlts[1] },
+	{ src: listening, alt: t.galleryAlts[2] },
+	{ src: family, alt: t.galleryAlts[3] },
+];
+---
+
+<section class={styles.section} aria-labelledby="gallery-heading">
+	<div class={styles.inner}>
+		<h2 id="gallery-heading" class={styles.heading}>{t.galleryHeading}</h2>
+		<ul class={styles.grid}>
+			{
+				photos.map((photo) => (
+					<li>
+						<Image
+							class={styles.image}
+							src={photo.src}
+							alt={photo.alt}
+							widths={[400, 800, 1200]}
+							sizes="(min-width: 64rem) 18rem, (min-width: 48rem) 45vw, 100vw"
+						/>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</section>

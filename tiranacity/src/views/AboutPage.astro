@@ -1,0 +1,49 @@
+---
+import family from '../assets/images/church/IMG_1001.jpg';
+import congregation from '../assets/images/church/IMG_0935.jpg';
+import listening from '../assets/images/church/IMG_9907.jpg';
+import fellowship from '../assets/images/church/fellowship.jpg';
+import PageIntro from '../components/PageIntro/PageIntro.astro';
+import SplitStory from '../components/SplitStory/SplitStory.astro';
+import StoryLinks from '../components/StoryLinks/StoryLinks.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_TITLE } from '../consts';
+import { getLocale, getMessages } from '../i18n';
+
+const t = getMessages(getLocale(Astro.url));
+---
+
+<BaseLayout title={`${t.aboutTitle} | ${SITE_TITLE}`} description={t.aboutDescription}>
+	<PageIntro title={t.aboutTitle} lead={t.aboutLead} image={family} alt={t.galleryAlts[3]} />
+	<SplitStory
+		heading={t.aboutServeTitle}
+		text={t.aboutServe}
+		image={congregation}
+		alt={t.galleryAlts[0]}
+		headingId="about-serve"
+	/>
+	<SplitStory
+		heading={t.aboutPlaceTitle}
+		text={t.aboutPlace}
+		image={listening}
+		alt={t.galleryAlts[2]}
+		headingId="about-place"
+		reverse
+	/>
+	<SplitStory
+		heading={t.aboutLifeTitle}
+		text={t.aboutLife}
+		image={fellowship}
+		alt={t.familyCardAlts[0]}
+		headingId="about-life"
+	/>
+	<SplitStory
+		heading={t.aboutFaithTitle}
+		text={t.aboutFaith}
+		image={congregation}
+		alt={t.galleryAlts[0]}
+		headingId="about-faith"
+		reverse
+	/>
+	<StoryLinks />
+</BaseLayout>

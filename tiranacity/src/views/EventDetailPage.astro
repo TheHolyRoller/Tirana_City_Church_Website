@@ -1,0 +1,145 @@
+---
+import { Image } from 'astro:assets';
+import EventMap from '../components/EventMap/EventMap.astro';
+import EventMeta from '../components/EventMeta/EventMeta.astro';
+import { fallbackEventImage } from '../data/events';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_TITLE } from '../consts';
+import { getLocale, getMessages, localizePath } from '../i18n';
+import { getSiteEvent } from '../lib/events-api';
+import styles from './EventDetailPage.module.css';
+
+interface Props {
+	slug: string;
+}
+
+const { slug } = Astro.props;
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+const event = await getSiteEvent(slug, locale);
+
+if (!event) {
+	return new Response(null, { status: 404, statusText: 'Not found' });
+}
+
+const pageUrl = new URL(localizePath(`/events/${slug}/`, locale), Astro.site).href;
+const recurrenceLabel =
+	event.recurrence === 'weekly'
+		? t.eventRecurrenceWeekly
+		: event.recurrence === 'monthly'
+			? t.eventRecurrenceMonthly
+			: event.recurrence === 'yearly'
+				? t.eventRecurrenceYearly
+				: null;
+
+const schema = {
+	'@context': 'https://schema.org',
+	'@type': 'Event',
+	name: event.title,
+	description: event.summary,
+	inLanguage: locale,
+	eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+	eventStatus: 'https://schema.org/EventScheduled',
+	startDate: event.startDate,
+	endDate: event.endDate,
+	location: {
+		'@type': 'Place',
+		name: event.location,
+		address: event.address,
+	},
+	organizer: {
+		'@type': 'Organization',
+		name: SITE_TITLE,
+		url: Astro.site?.href,
+	},
+	url: pageUrl,
+	...(event.imageUrl ? { image: event.imageUrl } : {}),
+};
+---
+
+<BaseLayout
+	title={`${event.title} | ${SITE_TITLE}`}
+	description={event.summary}
+	image={fallbackEventImage}
+>
+	<article>
+		<section class={styles.hero} aria-labelledby="event-heading">
+			<div class={styles.heroInner}>
+				<div class={styles.copy}>
+					<p class={styles.kicker}>
+						<a href={localizePath('/events/', locale)}>{t.eventsTitle}</a>
+					</p>
+					{
+						event.badge || event.type ? (
+							<p class={styles.kickerMeta}>
+								{event.badge ? <span>{event.badge}</span> : null}
+								{event.badge && event.type ? <span aria-hidden="true"> · </span> : null}
+								{event.type ? <span>{event.type}</span> : null}
+							</p>
+						) : null
+					}
+					<h1 id="event-heading" class={styles.heading}>{event.title}</h1>
+					<EventMeta
+						location={event.location}
+						date={event.date}
+						time={event.time}
+						locationLabel={t.eventLocationLabel}
+						dateLabel={t.eventDateLabel}
+						timeLabel={t.eventTimeLabel}
+						mapsUrl={event.placeUrl}
+						calendarUrl={event.calendarUrl}
+						mapsAction={t.eventMapsAction}
+						calendarAction={t.eventCalendarAction}
+					/>
+					{recurrenceLabel ? <p class={styles.lead}>{recurrenceLabel}</p> : null}
+					<p class={styles.lead}>{event.summary}</p>
+				</div>
+				{
+					event.imageUrl ? (
+						<img
+							class={styles.image}
+							src={event.imageUrl}
+							alt={event.imageAlt}
+							width="800"
+							height="1000"
+						/>
+					) : (
+						<Image
+							class={styles.image}
+							src={fallbackEventImage}
+							alt={event.imageAlt}
+							widths={[480, 800, 1200]}
+							sizes="(min-width: 64rem) 28rem, 100vw"
+						/>
+					)
+				}
+			</div>
+		</section>
+		<section class={styles.details} aria-labelledby="event-about-heading">
+			<div class={styles.detailsInner}>
+				<h2 id="event-about-heading" class={styles.detailsHeading}>{t.eventAboutHeading}</h2>
+				{event.details.map((paragraph) => <p class={styles.paragraph}>{paragraph}</p>)}
+				{
+					event.speakerName ? (
+						<div class={styles.speaker}>
+							<h3 class={styles.speakerHeading}>{t.eventSpeakerHeading}</h3>
+							<p class={styles.paragraph}>{event.speakerName}</p>
+							{event.speakerDescription ? (
+								<p class={styles.paragraph}>{event.speakerDescription}</p>
+							) : null}
+						</div>
+					) : null
+				}
+			</div>
+		</section>
+	</article>
+	<EventMap
+		headingId="event-map-heading"
+		address={event.address}
+		placeUrl={event.placeUrl}
+		directionsUrl={event.directionsUrl}
+		embedUrl={event.embedUrl}
+		mapTitle={event.mapTitle}
+	/>
+	<script type="application/ld+json" is:inline set:html={JSON.stringify(schema).replace(/</g, '\\u003c')}></script>
+</BaseLayout>

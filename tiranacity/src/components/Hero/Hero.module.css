@@ -22,7 +22,7 @@
 
 .image {
 	width: min(100%, 22rem);
-	aspect-ratio: 2731 / 4096;
+	aspect-ratio: 3 / 4;
 	object-fit: cover;
 }
 

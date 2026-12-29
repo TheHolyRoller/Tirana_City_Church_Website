@@ -1,0 +1,34 @@
+---
+import { getLocale, getMessages } from '../../i18n';
+import styles from './EventMap.module.css';
+
+interface Props {
+	headingId: string;
+	address: string;
+	placeUrl: string;
+	directionsUrl: string;
+	embedUrl: string;
+	mapTitle: string;
+}
+
+const { headingId, address, placeUrl, directionsUrl, embedUrl, mapTitle } = Astro.props;
+const t = getMessages(getLocale(Astro.url));
+---
+
+<section class={styles.section} aria-labelledby={headingId}>
+	<div class={styles.inner}>
+		<h2 id={headingId} class={styles.heading}>{t.eventMapHeading}</h2>
+		<div class={styles.mapWrap}>
+			<iframe
+				class={styles.map}
+				title={mapTitle}
+				src={embedUrl}
+				loading="lazy"
+				referrerpolicy="no-referrer-when-downgrade"></iframe>
+		</div>
+		<p class={styles.address}>
+			<a href={placeUrl} target="_blank" rel="noopener noreferrer">{address}</a>
+		</p>
+		<a class={styles.button} href={directionsUrl} target="_blank" rel="noopener noreferrer">{t.visitDirections}</a>
+	</div>
+</section>

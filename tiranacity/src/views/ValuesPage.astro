@@ -1,0 +1,22 @@
+---
+import fellowship from '../assets/images/church/fellowship.jpg';
+import PageIntro from '../components/PageIntro/PageIntro.astro';
+import StoryLinks from '../components/StoryLinks/StoryLinks.astro';
+import ValueList from '../components/ValueList/ValueList.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_TITLE } from '../consts';
+import { getLocale, getMessages } from '../i18n';
+
+const t = getMessages(getLocale(Astro.url));
+---
+
+<BaseLayout title={`${t.valuesTitle} | ${SITE_TITLE}`} description={t.valuesDescription}>
+	<PageIntro
+		title={t.valuesTitle}
+		lead={t.valuesLead}
+		image={fellowship}
+		alt={t.familyCardAlts[0]}
+	/>
+	<ValueList />
+	<StoryLinks />
+</BaseLayout>

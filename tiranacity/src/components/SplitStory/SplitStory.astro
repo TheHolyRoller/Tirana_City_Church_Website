@@ -1,0 +1,32 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import styles from './SplitStory.module.css';
+
+interface Props {
+	heading: string;
+	text: string;
+	image: ImageMetadata;
+	alt: string;
+	headingId: string;
+	reverse?: boolean;
+}
+
+const { heading, text, image, alt, headingId, reverse = false } = Astro.props;
+---
+
+<section class:list={[styles.section, reverse && styles.reverse]} aria-labelledby={headingId}>
+	<div class={styles.inner}>
+		<div class={styles.copy}>
+			<h2 id={headingId} class={styles.heading}>{heading}</h2>
+			<p class={styles.text}>{text}</p>
+		</div>
+		<Image
+			class={styles.image}
+			src={image}
+			alt={alt}
+			widths={[480, 800, 1200]}
+			sizes="(min-width: 64rem) 28rem, 100vw"
+		/>
+	</div>
+</section>

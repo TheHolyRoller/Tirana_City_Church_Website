@@ -2,9 +2,19 @@
 import { Image } from 'astro:assets';
 import logo from '../../assets/images/logo.png';
 import { CHURCH_WEBSITE, SITE_TITLE } from '../../consts';
+import { getLocale, getMessages, localizePath } from '../../i18n';
 import styles from './Footer.module.css';
 
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
 const year = new Date().getFullYear();
+const links = [
+	{ href: localizePath('/about', locale), label: t.aboutTitle },
+	{ href: localizePath('/mission', locale), label: t.missionTitle },
+	{ href: localizePath('/vision', locale), label: t.visionTitle },
+	{ href: localizePath('/values', locale), label: t.valuesTitle },
+	{ href: localizePath('/events/', locale), label: t.eventsTitle },
+];
 ---
 
 <footer class={styles.footer}>
@@ -13,6 +23,17 @@ const year = new Date().getFullYear();
 			<span>Pentacost</span>
 			<span>TPK</span>
 		</p>
+		<nav class={styles.pages} aria-label={t.footerNavLabel}>
+			<ul class={styles.pageList}>
+				{
+					links.map((link) => (
+						<li>
+							<a href={link.href}>{link.label}</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
 		<div class={styles.lower}>
 			<div class={styles.identity}>
 				<Image class={styles.logo} src={logo} alt={SITE_TITLE} width={72} height={72} />

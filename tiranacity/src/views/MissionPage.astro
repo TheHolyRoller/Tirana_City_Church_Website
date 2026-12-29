@@ -1,0 +1,41 @@
+---
+import preacher from '../assets/images/church/IMG_0223.jpg';
+import worship from '../assets/images/church/IMG_8343.jpg';
+import congregation from '../assets/images/church/IMG_0935.jpg';
+import family from '../assets/images/church/IMG_1001.jpg';
+import PageIntro from '../components/PageIntro/PageIntro.astro';
+import SplitStory from '../components/SplitStory/SplitStory.astro';
+import StoryLinks from '../components/StoryLinks/StoryLinks.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_TITLE } from '../consts';
+import { getLocale, getMessages } from '../i18n';
+
+const t = getMessages(getLocale(Astro.url));
+---
+
+<BaseLayout title={`${t.missionTitle} | ${SITE_TITLE}`} description={t.missionDescription}>
+	<PageIntro title={t.missionTitle} lead={t.missionLead} image={preacher} alt={t.sermonsAlt} />
+	<SplitStory
+		heading={t.missionChristTitle}
+		text={t.missionChrist}
+		image={worship}
+		alt={t.heroAlt}
+		headingId="mission-christ"
+	/>
+	<SplitStory
+		heading={t.missionTiranaTitle}
+		text={t.missionTirana}
+		image={congregation}
+		alt={t.galleryAlts[0]}
+		headingId="mission-tirana"
+		reverse
+	/>
+	<SplitStory
+		heading={t.missionYouthTitle}
+		text={t.missionYouth}
+		image={family}
+		alt={t.galleryAlts[3]}
+		headingId="mission-youth"
+	/>
+	<StoryLinks />
+</BaseLayout>

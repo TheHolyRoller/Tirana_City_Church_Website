@@ -23,6 +23,33 @@
 	line-height: var(--leading-tight);
 }
 
+.pageList {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--space-4) var(--space-8);
+	list-style: none;
+	padding: 0;
+}
+
+.pageList a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 2.75rem;
+	padding: var(--space-3) var(--space-6);
+	border: 1px solid var(--color-on-navy);
+	color: var(--color-on-navy);
+	font-size: var(--text-lg);
+	text-align: center;
+	text-decoration: none;
+}
+
+.pageList a:hover {
+	background: var(--color-on-navy);
+	color: var(--color-navy);
+}
+
 .lower {
 	display: flex;
 	flex-direction: column;

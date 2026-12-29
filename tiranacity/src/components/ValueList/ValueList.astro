@@ -1,0 +1,22 @@
+---
+import { getLocale, getMessages } from '../../i18n';
+import styles from './ValueList.module.css';
+
+const t = getMessages(getLocale(Astro.url));
+---
+
+<section class={styles.section} aria-label={t.valuesTitle}>
+	<div class={styles.inner}>
+		<ol class={styles.grid}>
+			{
+				t.valueItems.map((item, index) => (
+					<li class={styles.card}>
+						<h2 class={styles.title}>{item.title}</h2>
+						<p class={styles.text}>{item.text}</p>
+						<p class={styles.number}>{String(index + 1).padStart(2, '0')}</p>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+</section>

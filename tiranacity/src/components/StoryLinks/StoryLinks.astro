@@ -1,0 +1,35 @@
+---
+import { getLocale, getMessages, localizePath } from '../../i18n';
+import styles from './StoryLinks.module.css';
+
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+const links = [
+	{ href: localizePath('/about', locale), label: t.aboutTitle },
+	{ href: localizePath('/mission', locale), label: t.missionTitle },
+	{ href: localizePath('/vision', locale), label: t.visionTitle },
+	{ href: localizePath('/values', locale), label: t.valuesTitle },
+];
+---
+
+<nav class={styles.nav} aria-label={t.storyNavLabel}>
+	<div class={styles.inner}>
+		<h2 class={styles.heading}>{t.storyNavLabel}</h2>
+		<ul class={styles.list}>
+			{
+				links.map((link) => (
+					<li>
+						<a
+							class={styles.link}
+							href={link.href}
+							aria-current={current === link.href.replace(/\/$/, '') ? 'page' : undefined}
+						>
+							{link.label}
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</nav>

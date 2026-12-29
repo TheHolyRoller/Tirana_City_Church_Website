@@ -6,7 +6,7 @@ export const en = {
 		'Find your tribe and grow in faith at Tirana City Church, Church of Pentecost.',
 	heroTitle: 'Find your Tribe',
 	heroSubtitle: 'Grow in Faith',
-	heroAlt: 'A person raising a hand in worship during a church gathering',
+	heroAlt: 'The church gathered in worship with hands raised',
 	familyHeading: 'Our Family',
 	familyCards: [
 		{
@@ -26,7 +26,7 @@ export const en = {
 	sermonsText:
 		'Hear the gospel and grow in your spiritual walk. Through impactful teaching provided by',
 	sermonsLink: 'Read the latest messages',
-	sermonsAlt: 'A pastor speaking from a lectern during a sermon',
+	sermonsAlt: 'A pastor preaching from the lectern during a church gathering',
 	healingBefore: 'Receive',
 	healingAccent: 'Healing',
 	healingAfter: 'for',
@@ -59,7 +59,125 @@ export const en = {
 		'“Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.”',
 	prayerCite: 'Philippians 4:6',
 	join: 'Join us!',
-	prayerAlt: 'People standing together in prayer during a worship gathering',
+	prayerAlt: 'A pastor preaching from the lectern during a church gathering',
+	familyCardAlts: [
+		'People standing together after a church gathering',
+		'A person listening during the gathering',
+		'The congregation facing the stage',
+	],
+	galleryHeading: 'Life together',
+	galleryAlts: [
+		'The congregation facing the stage during worship',
+		'Worship leaders singing and playing guitar',
+		'A person listening during the gathering',
+		'The church family gathered after the service',
+	],
+	storyNavLabel: 'Who we are',
+	footerNavLabel: 'Pages',
+	aboutTitle: 'About',
+	aboutDescription:
+		'Tirana City Church serves the whole community in Tirana, welcoming people at every stage of faith.',
+	aboutLead:
+		'We are Tirana City Church. We want to serve the whole community, every age, every ethnicity, and every social background, because the word of God is given for everyone.',
+	aboutServeTitle: 'Who we serve',
+	aboutServe:
+		'Our desire is to serve the whole community. The word of God is needed by every person, whatever their age, background, or place in the city.',
+	aboutPlaceTitle: 'Where we begin',
+	aboutPlace:
+		'Our first focus is Tirana, with a vision to be present across Albania.',
+	aboutLifeTitle: 'Daily life',
+	aboutLife:
+		'The people around us care about their work, their families, and their personal lives. They value the present and a good life here on earth.',
+	aboutFaithTitle: 'The journey of faith',
+	aboutFaith:
+		'Some have never heard the gospel. Some are just beginning to experience the gospel and the love of Christ. Others are believers who are growing in the Lord every day.',
+	missionTitle: 'Mission',
+	missionDescription:
+		'The mission of Tirana City Church: a Spirit-filled church that serves the community through faith in action.',
+	missionLead:
+		'We exist to build a responsible and self-sustaining church, filled with committed Christians who are filled with the Holy Spirit and with character, and who will influence their communities. We serve those communities through faith in action.',
+	missionChristTitle: 'For those who do not yet know Christ',
+	missionChrist:
+		'A church set free to transform society through the gospel and the power of the Holy Spirit.',
+	missionTiranaTitle: 'For Tirana',
+	missionTirana:
+		'That the city would know the truth of the gospel of Christ and experience His love.',
+	missionYouthTitle: 'For young people',
+	missionYouth: 'A generation that grows up rooted in the Lord.',
+	visionTitle: 'Vision',
+	visionDescription:
+		'The vision of Tirana City Church for the city, the culture, and the Body of Christ.',
+	visionLead:
+		'We want to be a church that carries dynamic evangelism, plants new churches, forms disciples, and offers an all-embracing ministry.',
+	visionCultureTitle: 'Culture and society',
+	visionCulture:
+		'We want to see a church whose witness changes the communities around it through the gospel and the power of the Holy Spirit.',
+	visionTiranaTitle: 'Tirana',
+	visionTirana:
+		'The full strengthening of the church in Christ, in service to the city, for its transformation through the values and principles of the Kingdom of God.',
+	visionChurchTitle: 'The Body of Christ',
+	visionChurch:
+		'A church set free to worship God in Spirit and in truth, and to live for the glory of God everywhere and at all times.',
+	valuesTitle: 'Values',
+	valuesDescription:
+		'How Tirana City Church wants to love, honour, serve, and grow together.',
+	valuesLead:
+		'These are the ways we want to treat people and live as a church: with love, respect, humility, and a hunger to keep growing.',
+	valueItems: [
+		{
+			title: 'Love and grace',
+			text: 'We meet people who do not yet follow Christ with love and grace, and we treat them with respect and care.',
+		},
+		{
+			title: 'Those who have left',
+			text: 'We meet people who have walked away from faith with integrity and love. We keep them in our prayers and continue to care for them.',
+		},
+		{
+			title: 'Family',
+			text: 'We treat believers in the community as members of one family, with love and respect, carrying one another’s burdens, caring for one another, and encouraging one another.',
+		},
+		{
+			title: 'Unity',
+			text: 'Our first belonging is to God and to one another, beyond age, background, social status, or temperament. Unity does not silence different voices. It makes room for different gifts. What happens to one member touches the whole body. We live this in shared prayer and worship, honest conversation, and quick forgiveness.',
+		},
+		{
+			title: 'Respect',
+			text: 'Respect is the highest honour. We show it by valuing what others hold dear, giving people our attention, and keeping an honest and gracious manner.',
+		},
+		{
+			title: 'Honour',
+			text: 'We honour God and our leaders through obedience, respect, prayer, and a life of integrity, always holding God’s authority above every human authority.',
+		},
+		{
+			title: 'Humility',
+			text: 'Humility is knowing our own dependence on God, valuing others more than ourselves, and serving with an open heart. We live it by loving God with all our heart, soul, and mind, and by loving our neighbour as ourselves.',
+		},
+		{
+			title: 'Service',
+			text: 'We follow the example of Christ, who came to serve. We serve with willingness and joy, with humility and respect, in small and hidden things, and with sincere love.',
+		},
+		{
+			title: 'Clean speech',
+			text: 'We turn away from empty words that work against faith. We stop gossip at the start, with grace and biblical truth, and we encourage one another to walk in holiness.',
+		},
+		{
+			title: 'Direct conversation',
+			text: 'We speak directly, set clear boundaries, and refuse the role of a passive listener. When gossip is stopped at the source, it loses its power.',
+		},
+		{
+			title: 'One mission',
+			text: 'We prevent rivalry, division, and cliques by turning our attention back to the shared mission, practising transparency, and stepping in early with direct conversation.',
+		},
+		{
+			title: 'Grace, not performance',
+			text: 'Worship, preaching, and every other ministry should be a meeting place, a sharing of the gospel, and a daily way of life. Maturity is measured by love, humility, and freedom of conscience. People and rest matter more than the programme.',
+		},
+		{
+			title: 'Hunger to grow',
+			text: 'We help and encourage the church to know Jesus more.',
+		},
+	],
+	readMore: 'Read more',
 	valuesHeading: 'Our Core Values',
 	values: [
 		{
@@ -95,8 +213,28 @@ export const en = {
 			answer: 'Yes! You can ring ahead and we will happily reserve you a table',
 		},
 	],
-	aboutTitle: 'About',
-	aboutDescription: 'Learn more about Tirana City Church and the community that gathers here.',
+	eventsHeading: 'Events',
+	eventsTitle: 'Events',
+	eventsDescription:
+		'Gatherings at Tirana City Church, including Sunday mornings, prayer and Bible study, and prayer for Albania.',
+	eventsLead:
+		'Come and be with us. These are the gatherings where we worship, pray, and grow together in Tirana.',
+	eventsListHeading: 'Upcoming gatherings',
+	eventsImageAlt: 'The church family gathered after the service',
+	eventDetails: 'Event Details',
+	allEvents: 'All events',
+	eventLocationLabel: 'Location',
+	eventDateLabel: 'Date',
+	eventTimeLabel: 'Time',
+	eventAboutHeading: 'About this gathering',
+	eventMapHeading: 'Find the gathering',
+	eventMapsAction: 'View location in Google Maps, opens in a new tab',
+	eventCalendarAction: 'Add to Google Calendar, opens in a new tab',
+	eventsEmpty: 'There are no upcoming published events yet.',
+	eventSpeakerHeading: 'Speaker',
+	eventRecurrenceWeekly: 'This gathering repeats weekly.',
+	eventRecurrenceMonthly: 'This gathering repeats monthly.',
+	eventRecurrenceYearly: 'This gathering repeats yearly.',
 	blogTitle: 'Blog',
 	blogDescription: 'Sermons, news, and writing from Tirana City Church.',
 	lastUpdated: 'Last updated on',

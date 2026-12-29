@@ -1,0 +1,20 @@
+---
+import { getSiteEvents } from '../../../lib/events-api';
+import EventDetailPage from '../../../views/EventDetailPage.astro';
+
+export async function getStaticPaths() {
+	const events = await getSiteEvents('sq');
+	return events.map((event) => ({
+		params: { slug: event.slug },
+		props: { slug: event.slug },
+	}));
+}
+
+interface Props {
+	slug: string;
+}
+
+const { slug } = Astro.props;
+---
+
+<EventDetailPage slug={slug} />
