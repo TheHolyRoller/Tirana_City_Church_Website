@@ -343,7 +343,6 @@ export const en = {
 	galleryLead: 'Browse albums by year. Each album is an event or theme, such as a kids camp or youth conference.',
 	galleryEmpty: 'No gallery albums have been published yet.',
 	galleryBack: 'All albums',
-	galleryPhotosHeading: 'Photos',
 	galleryAlbumEmpty: 'This album has no photos yet.',
 	galleryPhotoCountOne: '1 photo',
 	galleryPhotoCountMany: '{count} photos',

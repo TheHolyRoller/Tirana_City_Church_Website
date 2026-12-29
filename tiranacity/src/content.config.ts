@@ -22,11 +22,12 @@ const gallery = defineCollection({
 			year: z.number(),
 			description: z.string().optional(),
 			cover: z.optional(image()),
-			photos: z
+			photos: z.array(image()).default([]),
+			captions: z
 				.array(
 					z.object({
 						image: image(),
-						label: z.string(),
+						label: z.string().optional(),
 					}),
 				)
 				.default([]),

@@ -345,7 +345,6 @@ export const sq: Messages = {
 	galleryLead: 'Shfletoni albumet sipas vitit. Çdo album është një ngjarje ose temë, si kampi i fëmijëve ose konferenca e të rinjve.',
 	galleryEmpty: 'Ende nuk ka albume të publikuara në galeri.',
 	galleryBack: 'Të gjitha albumet',
-	galleryPhotosHeading: 'Fotot',
 	galleryAlbumEmpty: 'Ky album ende nuk ka foto.',
 	galleryPhotoCountOne: '1 foto',
 	galleryPhotoCountMany: '{count} foto',

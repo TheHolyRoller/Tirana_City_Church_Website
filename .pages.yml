@@ -115,7 +115,19 @@ content:
           maxsize: 500KB
           extensions: [jpg, jpeg, png, webp]
       - name: photos
+        label: Photos
+        type: image
+        description: Drop several images here at once, or select multiple files. Each file must be 500KB or smaller.
+        options:
+          media: gallery
+          multiple: true
+          unique: true
+          maxsize: 500KB
+          extensions: [jpg, jpeg, png, webp]
+      - name: captions
+        label: Photo descriptions
         type: object
+        description: Optional. Add a short description for a specific photo after the batch is uploaded.
         list:
           collapsible:
             collapsed: true
@@ -130,8 +142,7 @@ content:
               extensions: [jpg, jpeg, png, webp]
           - name: label
             type: string
-            required: true
-            description: A short description of the photo.
+            description: Optional. A short description of the photo.
 
 settings:
   site:

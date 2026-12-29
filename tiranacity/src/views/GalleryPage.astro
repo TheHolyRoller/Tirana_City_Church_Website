@@ -3,7 +3,7 @@ import GalleryAlbumCard from '../components/GalleryAlbumCard/GalleryAlbumCard.as
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_TITLE } from '../consts';
 import { getLocale, getMessages, localizePath } from '../i18n';
-import { albumCover, albumCoverAlt, getGalleryAlbums, groupAlbumsByYear } from '../lib/gallery';
+import { albumCover, albumCoverAlt, albumPhotos, getGalleryAlbums, groupAlbumsByYear } from '../lib/gallery';
 import styles from './GalleryPage.module.css';
 
 const locale = getLocale(Astro.url);
@@ -27,23 +27,26 @@ const years = groupAlbumsByYear(albums);
 								{group.year}
 							</h2>
 							<ul class={styles.list}>
-								{group.albums.map((album) => (
-									<li>
-										<GalleryAlbumCard
-											title={album.data.title}
-											year={album.data.year}
-											href={localizePath(`/gallery/${album.id}/`, locale)}
-											image={albumCover(album)}
-											imageAlt={albumCoverAlt(album)}
-											photoCount={album.data.photos.length}
-											photoCountLabel={
-												album.data.photos.length === 1
-													? t.galleryPhotoCountOne
-													: t.galleryPhotoCountMany
-											}
-										/>
-									</li>
-								))}
+								{group.albums.map((album) => {
+									const photoCount = albumPhotos(album).length;
+									return (
+										<li>
+											<GalleryAlbumCard
+												title={album.data.title}
+												year={album.data.year}
+												href={localizePath(`/gallery/${album.id}/`, locale)}
+												image={albumCover(album)}
+												imageAlt={albumCoverAlt(album)}
+												photoCount={photoCount}
+												photoCountLabel={
+													photoCount === 1
+														? t.galleryPhotoCountOne
+														: t.galleryPhotoCountMany
+												}
+											/>
+										</li>
+									);
+								})}
 							</ul>
 						</section>
 					))
