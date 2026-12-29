@@ -1,0 +1,72 @@
+media:
+  input: tiranacity/src/assets
+  output: ../../assets
+  categories: [image]
+
+content:
+  - name: posts
+    label: Blog posts
+    type: collection
+    path: tiranacity/src/content/blog
+    filename: '{primary}.md'
+    subfolders: false
+    site:
+      path: /blog/{basename}/
+    view:
+      fields: [title, pubDate]
+      default:
+        sort: pubDate
+        order: desc
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: description
+        type: text
+        required: true
+      - name: pubDate
+        type: date
+        required: true
+        options:
+          format: MMM dd yyyy
+      - name: updatedDate
+        type: date
+        options:
+          format: MMM dd yyyy
+      - name: heroImage
+        type: image
+      - name: body
+        type: rich-text
+
+  - name: using_mdx
+    label: Using MDX
+    type: file
+    path: tiranacity/src/content/blog/using-mdx.mdx
+    site:
+      path: /blog/using-mdx/
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: description
+        type: text
+        required: true
+      - name: pubDate
+        type: date
+        required: true
+        options:
+          format: MMM dd yyyy
+      - name: updatedDate
+        type: date
+        options:
+          format: MMM dd yyyy
+      - name: heroImage
+        type: image
+      - name: body
+        type: code
+        options:
+          format: mdx
+
+settings:
+  site:
+    url: https://tirana-city-church-website.vercel.app
