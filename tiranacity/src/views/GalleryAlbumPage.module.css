@@ -1,0 +1,76 @@
+.header,
+.photos {
+	padding: var(--space-section) var(--gutter);
+}
+
+.header {
+	background: var(--color-bg);
+}
+
+.photos {
+	background: var(--color-bg-blue);
+}
+
+.inner {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-6);
+	width: min(100%, var(--container-max));
+	margin-inline: auto;
+}
+
+.back a {
+	color: var(--color-text);
+	font-size: var(--text-lg);
+	text-decoration: none;
+	border-bottom: 1px solid var(--color-text);
+}
+
+.year,
+.caption,
+.empty {
+	color: var(--color-text-muted);
+}
+
+.heading,
+.photosHeading {
+	font-family: var(--font-heading);
+	font-size: var(--text-3xl);
+	font-weight: 400;
+}
+
+.lead {
+	max-width: var(--measure);
+	font-size: var(--text-xl);
+}
+
+.grid {
+	display: grid;
+	gap: var(--space-6);
+	list-style: none;
+	padding: 0;
+}
+
+.figure {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+
+.image {
+	width: 100%;
+	aspect-ratio: 4 / 5;
+	object-fit: cover;
+}
+
+@media (min-width: 48rem) {
+	.grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+@media (min-width: 64rem) {
+	.grid {
+		grid-template-columns: repeat(3, 1fr);
+	}
+}

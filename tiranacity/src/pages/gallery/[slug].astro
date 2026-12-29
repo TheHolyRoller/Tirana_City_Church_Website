@@ -1,0 +1,20 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import GalleryAlbumPage from '../../views/GalleryAlbumPage.astro';
+
+export async function getStaticPaths() {
+	const albums = await getCollection('gallery');
+	return albums.map((album) => ({
+		params: { slug: album.id },
+		props: { album },
+	}));
+}
+
+interface Props {
+	album: CollectionEntry<'gallery'>;
+}
+
+const { album } = Astro.props;
+---
+
+<GalleryAlbumPage album={album} />

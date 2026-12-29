@@ -1,7 +1,16 @@
 media:
-  input: tiranacity/src/assets
-  output: ../../assets
-  categories: [image]
+  - name: blog
+    label: Blog images
+    input: tiranacity/src/assets
+    output: ../../assets
+    categories: [image]
+  - name: gallery
+    label: Gallery images
+    input: tiranacity/src/assets/images/gallery
+    output: ../../assets/images/gallery
+    categories: [image]
+    maxsize: 500KB
+    rename: safe
 
 content:
   - name: posts
@@ -35,8 +44,12 @@ content:
           format: MMM dd yyyy
       - name: heroImage
         type: image
+        options:
+          media: blog
       - name: body
         type: rich-text
+        options:
+          media: blog
 
   - name: using_mdx
     label: Using MDX
@@ -62,10 +75,63 @@ content:
           format: MMM dd yyyy
       - name: heroImage
         type: image
+        options:
+          media: blog
       - name: body
         type: code
         options:
           format: mdx
+
+  - name: gallery
+    label: Gallery
+    type: collection
+    path: tiranacity/src/content/gallery
+    filename: '{primary}.yml'
+    subfolders: false
+    create:
+      label: Add an album
+    site:
+      path: /gallery/{basename}/
+    view:
+      fields: [title, year]
+      default:
+        sort: year
+        order: desc
+    fields:
+      - name: title
+        label: Event or theme
+        type: string
+        required: true
+        description: The album heading, such as Kids camp or Youth conference.
+      - name: year
+        type: number
+        required: true
+      - name: description
+        type: text
+      - name: cover
+        type: image
+        options:
+          media: gallery
+          maxsize: 500KB
+          extensions: [jpg, jpeg, png, webp]
+      - name: photos
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.label}'
+        fields:
+          - name: image
+            type: image
+            required: true
+            options:
+              media: gallery
+              maxsize: 500KB
+              extensions: [jpg, jpeg, png, webp]
+          - name: label
+            type: string
+            required: true
+            description: A short description of the photo.
 
 settings:
   site:

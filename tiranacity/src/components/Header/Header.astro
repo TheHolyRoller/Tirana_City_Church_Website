@@ -13,6 +13,7 @@ const albanianHref = localizePath(Astro.url.pathname, 'sq');
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
 const links = [
 	{ href: localizePath('/events/', locale), label: t.eventsTitle },
+	{ href: localizePath('/gallery/', locale), label: t.galleryTitle },
 	{ href: localizePath('/mission', locale), label: t.missionTitle },
 	{ href: localizePath('/prayer', locale), label: t.prayerRequests },
 	{ href: localizePath('/contact', locale), label: t.contact, contact: true },

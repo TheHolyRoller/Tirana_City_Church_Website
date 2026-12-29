@@ -1,0 +1,13 @@
+title: Life together
+year: 2026
+description: Photos from church gatherings.
+cover: ../../assets/images/gallery/IMG_0935.jpg
+photos:
+  - image: ../../assets/images/gallery/IMG_0935.jpg
+    label: The congregation facing the stage during worship
+  - image: ../../assets/images/gallery/IMG_9881.jpg
+    label: Worship leaders singing and playing guitar
+  - image: ../../assets/images/gallery/IMG_9907.jpg
+    label: A person listening during the gathering
+  - image: ../../assets/images/gallery/IMG_1001.jpg
+    label: The church family gathered after the service

@@ -1,0 +1,36 @@
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+export type GalleryAlbum = CollectionEntry<'gallery'>;
+
+export async function getGalleryAlbums() {
+	const albums = await getCollection('gallery');
+	return albums.sort((a, b) => {
+		if (b.data.year !== a.data.year) return b.data.year - a.data.year;
+		return a.data.title.localeCompare(b.data.title);
+	});
+}
+
+export function groupAlbumsByYear(albums: GalleryAlbum[]) {
+	const years = new Map<number, GalleryAlbum[]>();
+
+	for (const album of albums) {
+		const group = years.get(album.data.year) ?? [];
+		group.push(album);
+		years.set(album.data.year, group);
+	}
+
+	return [...years.entries()].map(([year, items]) => ({ year, albums: items }));
+}
+
+export function albumCover(album: GalleryAlbum) {
+	return album.data.cover ?? album.data.photos[0]?.image;
+}
+
+export function albumCoverAlt(album: GalleryAlbum) {
+	if (album.data.cover) {
+		const match = album.data.photos.find((photo) => photo.image.src === album.data.cover?.src);
+		return match?.label ?? album.data.title;
+	}
+
+	return album.data.photos[0]?.label ?? album.data.title;
+}

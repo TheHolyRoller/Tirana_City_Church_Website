@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import styles from './GalleryAlbumCard.module.css';
+
+interface Props {
+	title: string;
+	year: number;
+	href: string;
+	image?: ImageMetadata;
+	imageAlt: string;
+	photoCount: number;
+	photoCountLabel: string;
+	headingLevel?: 'h2' | 'h3';
+}
+
+const {
+	title,
+	year,
+	href,
+	image,
+	imageAlt,
+	photoCount,
+	photoCountLabel,
+	headingLevel: Heading = 'h3',
+} = Astro.props;
+---
+
+<article class={styles.card}>
+	{
+		image && (
+			<Image
+				class={styles.image}
+				src={image}
+				alt={imageAlt}
+				widths={[400, 800]}
+				sizes="(min-width: 48rem) 28rem, 100vw"
+			/>
+		)
+	}
+	<p class={styles.year}>{year}</p>
+	<Heading class={styles.title}>
+		<a class={styles.link} href={href}>{title}</a>
+	</Heading>
+	<p class={styles.count}>{photoCountLabel.replace('{count}', String(photoCount))}</p>
+</article>

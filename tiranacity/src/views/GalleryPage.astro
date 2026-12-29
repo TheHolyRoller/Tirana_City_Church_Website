@@ -1,0 +1,56 @@
+---
+import GalleryAlbumCard from '../components/GalleryAlbumCard/GalleryAlbumCard.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_TITLE } from '../consts';
+import { getLocale, getMessages, localizePath } from '../i18n';
+import { albumCover, albumCoverAlt, getGalleryAlbums, groupAlbumsByYear } from '../lib/gallery';
+import styles from './GalleryPage.module.css';
+
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+const albums = await getGalleryAlbums();
+const years = groupAlbumsByYear(albums);
+---
+
+<BaseLayout title={`${t.galleryTitle} | ${SITE_TITLE}`} description={t.galleryDescription}>
+	<section class={styles.section} aria-labelledby="gallery-page-heading">
+		<div class={styles.inner}>
+			<div class={styles.copy}>
+				<h1 id="gallery-page-heading" class={styles.heading}>{t.galleryTitle}</h1>
+				<p class={styles.lead}>{t.galleryLead}</p>
+			</div>
+			{
+				years.length > 0 ? (
+					years.map((group) => (
+						<section class={styles.yearGroup} aria-labelledby={`gallery-year-${group.year}`}>
+							<h2 id={`gallery-year-${group.year}`} class={styles.yearHeading}>
+								{group.year}
+							</h2>
+							<ul class={styles.list}>
+								{group.albums.map((album) => (
+									<li>
+										<GalleryAlbumCard
+											title={album.data.title}
+											year={album.data.year}
+											href={localizePath(`/gallery/${album.id}/`, locale)}
+											image={albumCover(album)}
+											imageAlt={albumCoverAlt(album)}
+											photoCount={album.data.photos.length}
+											photoCountLabel={
+												album.data.photos.length === 1
+													? t.galleryPhotoCountOne
+													: t.galleryPhotoCountMany
+											}
+										/>
+									</li>
+								))}
+							</ul>
+						</section>
+					))
+				) : (
+					<p class={styles.empty}>{t.galleryEmpty}</p>
+				)
+			}
+		</div>
+	</section>
+</BaseLayout>

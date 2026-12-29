@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_TITLE } from '../consts';
+import { getLocale, getMessages, localizePath } from '../i18n';
+import { albumCover } from '../lib/gallery';
+import styles from './GalleryAlbumPage.module.css';
+
+interface Props {
+	album: CollectionEntry<'gallery'>;
+}
+
+const { album } = Astro.props;
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+const cover = albumCover(album);
+const description = album.data.description ?? `${album.data.title}, ${album.data.year}`;
+---
+
+<BaseLayout
+	title={`${album.data.title} | ${SITE_TITLE}`}
+	description={description}
+	image={cover}
+>
+	<article class={styles.article}>
+		<header class={styles.header}>
+			<div class={styles.inner}>
+				<p class={styles.back}>
+					<a href={localizePath('/gallery/', locale)}>{t.galleryBack}</a>
+				</p>
+				<p class={styles.year}>{album.data.year}</p>
+				<h1 class={styles.heading}>{album.data.title}</h1>
+				{album.data.description && <p class={styles.lead}>{album.data.description}</p>}
+			</div>
+		</header>
+		<section class={styles.photos} aria-labelledby="gallery-photos-heading">
+			<div class={styles.inner}>
+				<h2 id="gallery-photos-heading" class={styles.photosHeading}>{t.galleryPhotosHeading}</h2>
+				{
+					album.data.photos.length > 0 ? (
+						<ul class={styles.grid}>
+							{album.data.photos.map((photo) => (
+								<li>
+									<figure class={styles.figure}>
+										<Image
+											class={styles.image}
+											src={photo.image}
+											alt={photo.label}
+											widths={[400, 800, 1200]}
+											sizes="(min-width: 64rem) 22rem, (min-width: 48rem) 45vw, 100vw"
+										/>
+										<figcaption class={styles.caption}>{photo.label}</figcaption>
+									</figure>
+								</li>
+							))}
+						</ul>
+					) : (
+						<p class={styles.empty}>{t.galleryAlbumEmpty}</p>
+					)
+				}
+			</div>
+		</section>
+	</article>
+</BaseLayout>
