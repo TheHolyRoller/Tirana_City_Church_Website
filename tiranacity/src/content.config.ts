@@ -34,5 +34,20 @@ const gallery = defineCollection({
 		}),
 });
 
-export const collections = { blog, gallery };
+const media = defineCollection({
+	loader: glob({ base: './src/content/media', pattern: '**/*.{yml,yaml}' }),
+	schema: ({ image }) =>
+		z.object({
+			title: z.string(),
+			date: z.coerce.date(),
+			kind: z.enum(['sermon', 'video']).default('sermon'),
+			speaker: z.string().optional(),
+			description: z.string().optional(),
+			thumbnail: z.optional(image()),
+			videoUrl: z.string().optional(),
+			videoFile: z.string().optional(),
+		}),
+});
+
+export const collections = { blog, gallery, media };
 

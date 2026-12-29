@@ -1,0 +1,41 @@
+---
+import type { ImageMetadata } from 'astro';
+import type { MediaSource } from '../../lib/media';
+import styles from './MediaPlayer.module.css';
+
+interface Props {
+	title: string;
+	source: MediaSource;
+	poster?: ImageMetadata;
+	missingLabel: string;
+}
+
+const { title, source, poster, missingLabel } = Astro.props;
+---
+
+{
+	source.type === 'embed' ? (
+		<div class={styles.frame}>
+			<iframe
+				class={styles.embed}
+				src={source.src}
+				title={title}
+				allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+				allowfullscreen
+			></iframe>
+		</div>
+	) : source.type === 'file' ? (
+		<video
+			class={styles.video}
+			controls
+			playsinline
+			preload="metadata"
+			poster={poster?.src}
+			aria-label={title}
+		>
+			<source src={source.src} type={source.mime} />
+		</video>
+	) : (
+		<p class={styles.missing}>{missingLabel}</p>
+	)
+}

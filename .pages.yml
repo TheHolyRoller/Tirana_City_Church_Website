@@ -11,6 +11,21 @@ media:
     categories: [image]
     maxsize: 500KB
     rename: safe
+  - name: media_thumbs
+    label: Media thumbnails
+    input: tiranacity/src/assets/images/media
+    output: ../../assets/images/media
+    categories: [image]
+    maxsize: 500KB
+    rename: safe
+  - name: videos
+    label: Videos
+    input: tiranacity/public/videos
+    output: /videos
+    categories: [video]
+    extensions: [mp4, webm]
+    maxsize: 50MB
+    rename: safe
 
 content:
   - name: posts
@@ -143,6 +158,61 @@ content:
           - name: label
             type: string
             description: Optional. A short description of the photo.
+
+  - name: media
+    label: Media
+    type: collection
+    path: tiranacity/src/content/media
+    filename: '{primary}.yml'
+    subfolders: false
+    create:
+      label: Add a video
+    site:
+      path: /media/{basename}/
+    view:
+      fields: [title, date, kind]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: date
+        type: date
+        required: true
+      - name: kind
+        label: Type
+        type: select
+        required: true
+        default: sermon
+        options:
+          values:
+            - { value: sermon, label: Sermon }
+            - { value: video, label: Video }
+      - name: speaker
+        type: string
+        description: Optional. The preacher or speaker.
+      - name: description
+        type: text
+      - name: thumbnail
+        type: image
+        options:
+          media: media_thumbs
+          maxsize: 500KB
+          extensions: [jpg, jpeg, png, webp]
+      - name: videoUrl
+        label: YouTube or Vimeo link
+        type: string
+        description: Use this for a full sermon. Paste the video page link.
+      - name: videoFile
+        label: Uploaded video
+        type: file
+        description: Optional. Upload a short MP4 or WebM under 50MB. Full sermons should use a YouTube or Vimeo link.
+        options:
+          media: videos
+          maxsize: 50MB
+          extensions: [mp4, webm]
 
 settings:
   site:

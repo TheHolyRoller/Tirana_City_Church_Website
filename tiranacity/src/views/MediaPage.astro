@@ -1,0 +1,64 @@
+---
+import MediaCard from '../components/MediaCard/MediaCard.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_TITLE } from '../consts';
+import { getLocale, getMessages, localizePath } from '../i18n';
+import { getMediaItems, groupMediaByYear } from '../lib/media';
+import styles from './MediaPage.module.css';
+
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+const items = await getMediaItems();
+const years = groupMediaByYear(items);
+
+function formatDate(date: Date) {
+	return date.toLocaleDateString(t.dateLocale, {
+		year: 'numeric',
+		month: 'long',
+		day: 'numeric',
+	});
+}
+---
+
+<BaseLayout title={`${t.mediaTitle} | ${SITE_TITLE}`} description={t.mediaDescription}>
+	<section class={styles.section} aria-labelledby="media-page-heading">
+		<div class={styles.inner}>
+			<div class={styles.copy}>
+				<h1 id="media-page-heading" class={styles.heading}>{t.mediaTitle}</h1>
+				<p class={styles.lead}>{t.mediaLead}</p>
+			</div>
+			{
+				years.length > 0 ? (
+					years.map((group) => (
+						<section class={styles.yearGroup} aria-labelledby={`media-year-${group.year}`}>
+							<h2 id={`media-year-${group.year}`} class={styles.yearHeading}>
+								{group.year}
+							</h2>
+							<ul class={styles.list}>
+								{group.items.map((item) => {
+									const kindLabel = item.data.kind === 'video' ? t.mediaKindVideo : t.mediaKindSermon;
+									const meta = [kindLabel, formatDate(item.data.date), item.data.speaker]
+										.filter(Boolean)
+										.join(' · ');
+									return (
+										<li>
+											<MediaCard
+												title={item.data.title}
+												href={localizePath(`/media/${item.id}/`, locale)}
+												meta={meta}
+												image={item.data.thumbnail}
+												imageAlt={item.data.title}
+											/>
+										</li>
+									);
+								})}
+							</ul>
+						</section>
+					))
+				) : (
+					<p class={styles.empty}>{t.mediaEmpty}</p>
+				)
+			}
+		</div>
+	</section>
+</BaseLayout>
