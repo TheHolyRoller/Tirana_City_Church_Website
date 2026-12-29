@@ -159,18 +159,51 @@ content:
             type: string
             description: Optional. A short description of the photo.
 
-  - name: media
-    label: Media
+  - name: sermon_themes
+    label: Sermon themes
     type: collection
-    path: tiranacity/src/content/media
+    path: tiranacity/src/content/sermon-themes
     filename: '{primary}.yml'
     subfolders: false
     create:
-      label: Add a video
+      label: Add a sermon theme
     site:
-      path: /media/{basename}/
+      path: /media/sermons/{basename}/
     view:
-      fields: [title, date, kind]
+      fields: [title, year]
+      default:
+        sort: year
+        order: desc
+    fields:
+      - name: title
+        label: Theme
+        type: string
+        required: true
+        description: The sermon series or theme, such as Faith or Prayer.
+      - name: year
+        type: number
+        required: true
+      - name: description
+        type: text
+      - name: cover
+        type: image
+        options:
+          media: media_thumbs
+          maxsize: 500KB
+          extensions: [jpg, jpeg, png, webp]
+
+  - name: sermons
+    label: Sermons
+    type: collection
+    path: tiranacity/src/content/sermons
+    filename: '{primary}.yml'
+    subfolders: false
+    create:
+      label: Add a sermon
+    site:
+      path: /media/sermons/{fields.theme}/{basename}/
+    view:
+      fields: [title, theme, date]
       default:
         sort: date
         order: desc
@@ -178,18 +211,17 @@ content:
       - name: title
         type: string
         required: true
+      - name: theme
+        type: reference
+        required: true
+        description: Choose the sermon theme this message belongs to.
+        options:
+          collection: sermon_themes
+          value: '{basename}'
+          label: '{primary}'
       - name: date
         type: date
         required: true
-      - name: kind
-        label: Type
-        type: select
-        required: true
-        default: sermon
-        options:
-          values:
-            - { value: sermon, label: Sermon }
-            - { value: video, label: Video }
       - name: speaker
         type: string
         description: Optional. The preacher or speaker.
@@ -209,6 +241,49 @@ content:
         label: Uploaded video
         type: file
         description: Optional. Upload a short MP4 or WebM under 50MB. Full sermons should use a YouTube or Vimeo link.
+        options:
+          media: videos
+          maxsize: 50MB
+          extensions: [mp4, webm]
+
+  - name: videos
+    label: Videos
+    type: collection
+    path: tiranacity/src/content/videos
+    filename: '{primary}.yml'
+    subfolders: false
+    create:
+      label: Add a video
+    site:
+      path: /media/videos/{basename}/
+    view:
+      fields: [title, date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: date
+        type: date
+        required: true
+      - name: description
+        type: text
+      - name: thumbnail
+        type: image
+        options:
+          media: media_thumbs
+          maxsize: 500KB
+          extensions: [jpg, jpeg, png, webp]
+      - name: videoUrl
+        label: YouTube or Vimeo link
+        type: string
+        description: Paste the video page link.
+      - name: videoFile
+        label: Uploaded video
+        type: file
+        description: Optional. Upload a short MP4 or WebM under 50MB.
         options:
           media: videos
           maxsize: 50MB

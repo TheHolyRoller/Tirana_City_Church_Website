@@ -11,17 +11,34 @@
 	margin-inline: auto;
 }
 
-.copy {
+.copy,
+.block,
+.blockCopy,
+.yearGroup {
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-4);
 }
 
+.block,
+.yearGroup {
+	gap: var(--space-6);
+}
+
 .heading,
+.blockHeading,
 .yearHeading {
 	font-family: var(--font-heading);
-	font-size: var(--text-3xl);
 	font-weight: 400;
+}
+
+.heading,
+.blockHeading {
+	font-size: var(--text-3xl);
+}
+
+.yearHeading {
+	font-size: var(--text-2xl);
 }
 
 .lead {
@@ -29,10 +46,11 @@
 	font-size: var(--text-xl);
 }
 
-.yearGroup {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-6);
+.more a {
+	color: var(--color-text);
+	font-size: var(--text-lg);
+	text-decoration: none;
+	border-bottom: 1px solid var(--color-text);
 }
 
 .list {

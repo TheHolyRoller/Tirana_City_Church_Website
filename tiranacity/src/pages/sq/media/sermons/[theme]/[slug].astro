@@ -1,0 +1,43 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import MediaItemPage from '../../../../../views/MediaItemPage.astro';
+import { getLocale, getMessages, localizePath } from '../../../../../i18n';
+
+export async function getStaticPaths() {
+	const themes = await getCollection('sermonThemes');
+	const sermons = await getCollection('sermons');
+
+	return sermons.flatMap((sermon) => {
+		const theme = themes.find((item) => item.id === sermon.data.theme);
+		if (!theme) return [];
+		return [
+			{
+				params: { theme: theme.id, slug: sermon.id },
+				props: { sermon, theme },
+			},
+		];
+	});
+}
+
+interface Props {
+	sermon: CollectionEntry<'sermons'>;
+	theme: CollectionEntry<'sermonThemes'>;
+}
+
+const { sermon, theme } = Astro.props;
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+---
+
+<MediaItemPage
+	title={sermon.data.title}
+	date={sermon.data.date}
+	speaker={sermon.data.speaker}
+	description={sermon.data.description}
+	thumbnail={sermon.data.thumbnail}
+	videoUrl={sermon.data.videoUrl}
+	videoFile={sermon.data.videoFile}
+	backHref={localizePath(`/media/sermons/${theme.id}/`, locale)}
+	backLabel={theme.data.title}
+	meta={t.mediaSermonsTitle}
+/>

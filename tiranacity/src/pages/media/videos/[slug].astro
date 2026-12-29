@@ -1,0 +1,33 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import MediaItemPage from '../../../views/MediaItemPage.astro';
+import { getLocale, getMessages, localizePath } from '../../../i18n';
+
+export async function getStaticPaths() {
+	const videos = await getCollection('videos');
+	return videos.map((video) => ({
+		params: { slug: video.id },
+		props: { video },
+	}));
+}
+
+interface Props {
+	video: CollectionEntry<'videos'>;
+}
+
+const { video } = Astro.props;
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+---
+
+<MediaItemPage
+	title={video.data.title}
+	date={video.data.date}
+	description={video.data.description}
+	thumbnail={video.data.thumbnail}
+	videoUrl={video.data.videoUrl}
+	videoFile={video.data.videoFile}
+	backHref={localizePath('/media/', locale)}
+	backLabel={t.mediaVideoBack}
+	meta={t.mediaVideosTitle}
+/>

@@ -25,18 +25,16 @@ const description = album.data.description ?? `${album.data.title}, ${album.data
 	image={cover}
 >
 	<article class={styles.article}>
-		<header class={styles.header}>
-			<div class={styles.inner}>
-				<p class={styles.back}>
-					<a href={localizePath('/gallery/', locale)}>{t.galleryBack}</a>
-				</p>
-				<p class={styles.year}>{album.data.year}</p>
-				{album.data.description && <p class={styles.lead}>{album.data.description}</p>}
-			</div>
-		</header>
 		<section class={styles.photos} aria-labelledby="gallery-album-heading">
 			<div class={styles.inner}>
-				<h1 id="gallery-album-heading" class={styles.heading}>{album.data.title}</h1>
+				<div class={styles.copy}>
+					<p class={styles.meta}>
+						<a href={localizePath('/gallery/', locale)}>{t.galleryBack}</a>
+						<span>{album.data.year}</span>
+						{album.data.description && <span>{album.data.description}</span>}
+					</p>
+					<h1 id="gallery-album-heading" class={styles.heading}>{album.data.title}</h1>
+				</div>
 				{
 					photos.length > 0 ? (
 						<ul class={styles.grid}>

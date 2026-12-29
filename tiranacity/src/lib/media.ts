@@ -1,28 +1,55 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 
-export type MediaItem = CollectionEntry<'media'>;
+export type SermonTheme = CollectionEntry<'sermonThemes'>;
+export type Sermon = CollectionEntry<'sermons'>;
+export type Video = CollectionEntry<'videos'>;
+
+export type PlayableMedia = {
+	videoUrl?: string;
+	videoFile?: string;
+};
 
 export type MediaSource =
 	| { type: 'file'; src: string; mime: string }
 	| { type: 'embed'; src: string }
 	| { type: 'missing' };
 
-export async function getMediaItems() {
-	const items = await getCollection('media');
-	return items.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+export async function getSermonThemes() {
+	const themes = await getCollection('sermonThemes');
+	return themes.sort((a, b) => {
+		if (b.data.year !== a.data.year) return b.data.year - a.data.year;
+		return a.data.title.localeCompare(b.data.title);
+	});
 }
 
-export function groupMediaByYear(items: MediaItem[]) {
-	const years = new Map<number, MediaItem[]>();
+export async function getSermons() {
+	const sermons = await getCollection('sermons');
+	return sermons.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+}
 
-	for (const item of items) {
-		const year = item.data.date.getFullYear();
-		const group = years.get(year) ?? [];
-		group.push(item);
-		years.set(year, group);
+export async function getVideos() {
+	const videos = await getCollection('videos');
+	return videos.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+}
+
+export function groupThemesByYear(themes: SermonTheme[]) {
+	const years = new Map<number, SermonTheme[]>();
+
+	for (const theme of themes) {
+		const group = years.get(theme.data.year) ?? [];
+		group.push(theme);
+		years.set(theme.data.year, group);
 	}
 
-	return [...years.entries()].map(([year, entries]) => ({ year, items: entries }));
+	return [...years.entries()].map(([year, items]) => ({ year, themes: items }));
+}
+
+export function sermonsForTheme(sermons: Sermon[], themeId: string) {
+	return sermons.filter((sermon) => sermon.data.theme === themeId);
+}
+
+export function themeCover(theme: SermonTheme, sermons: Sermon[]) {
+	return theme.data.cover ?? sermonsForTheme(sermons, theme.id)[0]?.data.thumbnail;
 }
 
 function mimeFromPath(path: string) {
@@ -51,13 +78,13 @@ function vimeoId(url: URL) {
 	return parts.find((part) => /^\d+$/.test(part));
 }
 
-export function mediaSource(item: MediaItem): MediaSource {
-	const file = item.data.videoFile?.trim();
+export function mediaSource(item: PlayableMedia): MediaSource {
+	const file = item.videoFile?.trim();
 	if (file) {
 		return { type: 'file', src: file, mime: mimeFromPath(file) };
 	}
 
-	const rawUrl = item.data.videoUrl?.trim();
+	const rawUrl = item.videoUrl?.trim();
 	if (!rawUrl) return { type: 'missing' };
 
 	if (/\.(mp4|webm)(\?|$)/i.test(rawUrl) || rawUrl.startsWith('/videos/')) {

@@ -34,13 +34,24 @@ const gallery = defineCollection({
 		}),
 });
 
-const media = defineCollection({
-	loader: glob({ base: './src/content/media', pattern: '**/*.{yml,yaml}' }),
+const sermonThemes = defineCollection({
+	loader: glob({ base: './src/content/sermon-themes', pattern: '**/*.{yml,yaml}' }),
 	schema: ({ image }) =>
 		z.object({
 			title: z.string(),
+			year: z.number(),
+			description: z.string().optional(),
+			cover: z.optional(image()),
+		}),
+});
+
+const sermons = defineCollection({
+	loader: glob({ base: './src/content/sermons', pattern: '**/*.{yml,yaml}' }),
+	schema: ({ image }) =>
+		z.object({
+			title: z.string(),
+			theme: z.string(),
 			date: z.coerce.date(),
-			kind: z.enum(['sermon', 'video']).default('sermon'),
 			speaker: z.string().optional(),
 			description: z.string().optional(),
 			thumbnail: z.optional(image()),
@@ -49,5 +60,18 @@ const media = defineCollection({
 		}),
 });
 
-export const collections = { blog, gallery, media };
+const videos = defineCollection({
+	loader: glob({ base: './src/content/videos', pattern: '**/*.{yml,yaml}' }),
+	schema: ({ image }) =>
+		z.object({
+			title: z.string(),
+			date: z.coerce.date(),
+			description: z.string().optional(),
+			thumbnail: z.optional(image()),
+			videoUrl: z.string().optional(),
+			videoFile: z.string().optional(),
+		}),
+});
+
+export const collections = { blog, gallery, sermonThemes, sermons, videos };
 

@@ -1,52 +1,65 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import type { ImageMetadata } from 'astro';
 import MediaPlayer from '../components/MediaPlayer/MediaPlayer.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_TITLE } from '../consts';
-import { getLocale, getMessages, localizePath } from '../i18n';
-import { mediaSource } from '../lib/media';
+import { getLocale, getMessages } from '../i18n';
+import { mediaSource, type PlayableMedia } from '../lib/media';
 import styles from './MediaItemPage.module.css';
 
-interface Props {
-	item: CollectionEntry<'media'>;
+interface Props extends PlayableMedia {
+	title: string;
+	date: Date;
+	speaker?: string;
+	description?: string;
+	thumbnail?: ImageMetadata;
+	backHref: string;
+	backLabel: string;
+	meta: string;
 }
 
-const { item } = Astro.props;
+const {
+	title,
+	date,
+	speaker,
+	description,
+	thumbnail,
+	videoUrl,
+	videoFile,
+	backHref,
+	backLabel,
+	meta,
+} = Astro.props;
 const locale = getLocale(Astro.url);
 const t = getMessages(locale);
-const source = mediaSource(item);
-const description = item.data.description ?? item.data.title;
-const dateLabel = item.data.date.toLocaleDateString(t.dateLocale, {
+const source = mediaSource({ videoUrl, videoFile });
+const pageDescription = description ?? title;
+const dateLabel = date.toLocaleDateString(t.dateLocale, {
 	year: 'numeric',
 	month: 'long',
 	day: 'numeric',
 });
-const kindLabel = item.data.kind === 'video' ? t.mediaKindVideo : t.mediaKindSermon;
 ---
 
-<BaseLayout
-	title={`${item.data.title} | ${SITE_TITLE}`}
-	description={description}
-	image={item.data.thumbnail}
->
+<BaseLayout title={`${title} | ${SITE_TITLE}`} description={pageDescription} image={thumbnail}>
 	<article class={styles.article}>
 		<header class={styles.header}>
 			<div class={styles.inner}>
 				<p class={styles.back}>
-					<a href={localizePath('/media/', locale)}>{t.mediaBack}</a>
+					<a href={backHref}>{backLabel}</a>
 				</p>
-				<p class={styles.meta}>{kindLabel} · {dateLabel}</p>
-				{item.data.speaker && <p class={styles.speaker}>{item.data.speaker}</p>}
-				{item.data.description && <p class={styles.lead}>{item.data.description}</p>}
+				<p class={styles.meta}>{meta} · {dateLabel}</p>
+				{speaker && <p class={styles.speaker}>{speaker}</p>}
+				{description && <p class={styles.lead}>{description}</p>}
 			</div>
 		</header>
 		<section class={styles.player} aria-labelledby="media-item-heading">
 			<div class={styles.inner}>
-				<h1 id="media-item-heading" class={styles.heading}>{item.data.title}</h1>
+				<h1 id="media-item-heading" class={styles.heading}>{title}</h1>
 				<MediaPlayer
-					title={item.data.title}
+					title={title}
 					source={source}
-					poster={item.data.thumbnail}
+					poster={thumbnail}
 					missingLabel={t.mediaMissing}
 				/>
 			</div>

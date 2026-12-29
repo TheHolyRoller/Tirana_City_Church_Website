@@ -1,15 +1,25 @@
 ---
+import GalleryAlbumCard from '../components/GalleryAlbumCard/GalleryAlbumCard.astro';
 import MediaCard from '../components/MediaCard/MediaCard.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_TITLE } from '../consts';
 import { getLocale, getMessages, localizePath } from '../i18n';
-import { getMediaItems, groupMediaByYear } from '../lib/media';
+import {
+	getSermonThemes,
+	getSermons,
+	getVideos,
+	groupThemesByYear,
+	sermonsForTheme,
+	themeCover,
+} from '../lib/media';
 import styles from './MediaPage.module.css';
 
 const locale = getLocale(Astro.url);
 const t = getMessages(locale);
-const items = await getMediaItems();
-const years = groupMediaByYear(items);
+const themes = await getSermonThemes();
+const sermons = await getSermons();
+const videos = await getVideos();
+const years = groupThemesByYear(themes);
 
 function formatDate(date: Date) {
 	return date.toLocaleDateString(t.dateLocale, {
@@ -27,38 +37,78 @@ function formatDate(date: Date) {
 				<h1 id="media-page-heading" class={styles.heading}>{t.mediaTitle}</h1>
 				<p class={styles.lead}>{t.mediaLead}</p>
 			</div>
-			{
-				years.length > 0 ? (
-					years.map((group) => (
-						<section class={styles.yearGroup} aria-labelledby={`media-year-${group.year}`}>
-							<h2 id={`media-year-${group.year}`} class={styles.yearHeading}>
-								{group.year}
-							</h2>
-							<ul class={styles.list}>
-								{group.items.map((item) => {
-									const kindLabel = item.data.kind === 'video' ? t.mediaKindVideo : t.mediaKindSermon;
-									const meta = [kindLabel, formatDate(item.data.date), item.data.speaker]
-										.filter(Boolean)
-										.join(' · ');
-									return (
-										<li>
-											<MediaCard
-												title={item.data.title}
-												href={localizePath(`/media/${item.id}/`, locale)}
-												meta={meta}
-												image={item.data.thumbnail}
-												imageAlt={item.data.title}
-											/>
-										</li>
-									);
-								})}
-							</ul>
-						</section>
-					))
-				) : (
-					<p class={styles.empty}>{t.mediaEmpty}</p>
-				)
-			}
+
+			<section class={styles.block} aria-labelledby="media-sermons-heading">
+				<div class={styles.blockCopy}>
+					<h2 id="media-sermons-heading" class={styles.blockHeading}>{t.mediaSermonsTitle}</h2>
+					<p class={styles.lead}>{t.mediaSermonsLead}</p>
+					<p class={styles.more}>
+						<a href={localizePath('/media/sermons/', locale)}>{t.mediaSermonsAll}</a>
+					</p>
+				</div>
+				{
+					years.length > 0 ? (
+						years.map((group) => (
+							<section class={styles.yearGroup} aria-labelledby={`media-sermon-year-${group.year}`}>
+								<h3 id={`media-sermon-year-${group.year}`} class={styles.yearHeading}>
+									{group.year}
+								</h3>
+								<ul class={styles.list}>
+									{group.themes.map((theme) => {
+										const sermonCount = sermonsForTheme(sermons, theme.id).length;
+										return (
+											<li>
+												<GalleryAlbumCard
+													title={theme.data.title}
+													year={theme.data.year}
+													href={localizePath(`/media/sermons/${theme.id}/`, locale)}
+													image={themeCover(theme, sermons)}
+													imageAlt={theme.data.title}
+													photoCount={sermonCount}
+													photoCountLabel={
+														sermonCount === 1
+															? t.mediaSermonCountOne
+															: t.mediaSermonCountMany
+													}
+													headingLevel="h4"
+												/>
+											</li>
+										);
+									})}
+								</ul>
+							</section>
+						))
+					) : (
+						<p class={styles.empty}>{t.mediaSermonsEmpty}</p>
+					)
+				}
+			</section>
+
+			<section class={styles.block} aria-labelledby="media-videos-heading">
+				<div class={styles.blockCopy}>
+					<h2 id="media-videos-heading" class={styles.blockHeading}>{t.mediaVideosTitle}</h2>
+					<p class={styles.lead}>{t.mediaVideosLead}</p>
+				</div>
+				{
+					videos.length > 0 ? (
+						<ul class={styles.list}>
+							{videos.map((video) => (
+								<li>
+									<MediaCard
+										title={video.data.title}
+										href={localizePath(`/media/videos/${video.id}/`, locale)}
+										meta={formatDate(video.data.date)}
+										image={video.data.thumbnail}
+										imageAlt={video.data.title}
+									/>
+								</li>
+							))}
+						</ul>
+					) : (
+						<p class={styles.empty}>{t.mediaVideosEmpty}</p>
+					)
+				}
+			</section>
 		</div>
 	</section>
 </BaseLayout>

@@ -1,0 +1,76 @@
+---
+import MediaCard from '../components/MediaCard/MediaCard.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_TITLE } from '../consts';
+import { getLocale, getMessages, localizePath } from '../i18n';
+import { sermonsForTheme, themeCover, type Sermon, type SermonTheme } from '../lib/media';
+import styles from './SermonThemePage.module.css';
+
+interface Props {
+	theme: SermonTheme;
+	sermons: Sermon[];
+}
+
+const { theme, sermons } = Astro.props;
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+const themeSermons = sermonsForTheme(sermons, theme.id);
+const cover = themeCover(theme, sermons);
+const description = theme.data.description ?? `${theme.data.title}, ${theme.data.year}`;
+
+function formatDate(date: Date) {
+	return date.toLocaleDateString(t.dateLocale, {
+		year: 'numeric',
+		month: 'long',
+		day: 'numeric',
+	});
+}
+---
+
+<BaseLayout
+	title={`${theme.data.title} | ${SITE_TITLE}`}
+	description={description}
+	image={cover}
+>
+	<article class={styles.article}>
+		<header class={styles.header}>
+			<div class={styles.inner}>
+				<p class={styles.back}>
+					<a href={localizePath('/media/sermons/', locale)}>{t.mediaThemeBack}</a>
+				</p>
+				<p class={styles.year}>{theme.data.year}</p>
+				{theme.data.description && <p class={styles.lead}>{theme.data.description}</p>}
+			</div>
+		</header>
+		<section class={styles.sermons} aria-labelledby="sermon-theme-heading">
+			<div class={styles.inner}>
+				<h1 id="sermon-theme-heading" class={styles.heading}>{theme.data.title}</h1>
+				{
+					themeSermons.length > 0 ? (
+						<ul class={styles.list}>
+							{themeSermons.map((sermon) => {
+								const meta = [formatDate(sermon.data.date), sermon.data.speaker]
+									.filter(Boolean)
+									.join(' · ');
+								return (
+									<li>
+										<MediaCard
+											title={sermon.data.title}
+											href={localizePath(`/media/sermons/${theme.id}/${sermon.id}/`, locale)}
+											meta={meta}
+											image={sermon.data.thumbnail}
+											imageAlt={sermon.data.title}
+											headingLevel="h2"
+										/>
+									</li>
+								);
+							})}
+						</ul>
+					) : (
+						<p class={styles.empty}>{t.mediaThemeEmpty}</p>
+					)
+				}
+			</div>
+		</section>
+	</article>
+</BaseLayout>

@@ -9,7 +9,7 @@ interface Props {
 	meta: string;
 	image?: ImageMetadata;
 	imageAlt: string;
-	headingLevel?: 'h2' | 'h3';
+	headingLevel?: 'h2' | 'h3' | 'h4';
 }
 
 const { title, href, meta, image, imageAlt, headingLevel: Heading = 'h3' } = Astro.props;

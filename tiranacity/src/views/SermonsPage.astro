@@ -1,0 +1,69 @@
+---
+import GalleryAlbumCard from '../components/GalleryAlbumCard/GalleryAlbumCard.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_TITLE } from '../consts';
+import { getLocale, getMessages, localizePath } from '../i18n';
+import {
+	getSermonThemes,
+	getSermons,
+	groupThemesByYear,
+	sermonsForTheme,
+	themeCover,
+} from '../lib/media';
+import styles from './SermonsPage.module.css';
+
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+const themes = await getSermonThemes();
+const sermons = await getSermons();
+const years = groupThemesByYear(themes);
+---
+
+<BaseLayout title={`${t.mediaSermonsTitle} | ${SITE_TITLE}`} description={t.mediaSermonsDescription}>
+	<section class={styles.section} aria-labelledby="sermons-page-heading">
+		<div class={styles.inner}>
+			<div class={styles.copy}>
+				<p class={styles.back}>
+					<a href={localizePath('/media/', locale)}>{t.mediaBack}</a>
+				</p>
+				<h1 id="sermons-page-heading" class={styles.heading}>{t.mediaSermonsTitle}</h1>
+				<p class={styles.lead}>{t.mediaSermonsLead}</p>
+			</div>
+			{
+				years.length > 0 ? (
+					years.map((group) => (
+						<section class={styles.yearGroup} aria-labelledby={`sermons-year-${group.year}`}>
+							<h2 id={`sermons-year-${group.year}`} class={styles.yearHeading}>
+								{group.year}
+							</h2>
+							<ul class={styles.list}>
+								{group.themes.map((theme) => {
+									const sermonCount = sermonsForTheme(sermons, theme.id).length;
+									return (
+										<li>
+											<GalleryAlbumCard
+												title={theme.data.title}
+												year={theme.data.year}
+												href={localizePath(`/media/sermons/${theme.id}/`, locale)}
+												image={themeCover(theme, sermons)}
+												imageAlt={theme.data.title}
+												photoCount={sermonCount}
+												photoCountLabel={
+													sermonCount === 1
+														? t.mediaSermonCountOne
+														: t.mediaSermonCountMany
+												}
+											/>
+										</li>
+									);
+								})}
+							</ul>
+						</section>
+					))
+				) : (
+					<p class={styles.empty}>{t.mediaSermonsEmpty}</p>
+				)
+			}
+		</div>
+	</section>
+</BaseLayout>

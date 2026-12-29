@@ -1,0 +1,22 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import SermonThemePage from '../../../../views/SermonThemePage.astro';
+
+export async function getStaticPaths() {
+	const themes = await getCollection('sermonThemes');
+	const sermons = await getCollection('sermons');
+	return themes.map((theme) => ({
+		params: { theme: theme.id },
+		props: { theme, sermons },
+	}));
+}
+
+interface Props {
+	theme: CollectionEntry<'sermonThemes'>;
+	sermons: CollectionEntry<'sermons'>[];
+}
+
+const { theme, sermons } = Astro.props;
+---
+
+<SermonThemePage theme={theme} sermons={sermons} />
