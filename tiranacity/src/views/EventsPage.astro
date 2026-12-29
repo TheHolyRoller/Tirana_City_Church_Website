@@ -11,6 +11,9 @@ import styles from './EventsPage.module.css';
 const locale = getLocale(Astro.url);
 const t = getMessages(locale);
 const events = await getSiteEvents(locale);
+const categories = [
+	...new Set(events.map((event) => event.type?.trim()).filter((value): value is string => Boolean(value))),
+].sort((a, b) => a.localeCompare(b, locale === 'sq' ? 'sq' : 'en'));
 ---
 
 <BaseLayout title={`${t.eventsTitle} | ${SITE_TITLE}`} description={t.eventsDescription}>
@@ -29,33 +32,96 @@ const events = await getSiteEvents(locale);
 			/>
 		</div>
 	</section>
-	<section class={styles.listSection} aria-labelledby="events-list-heading">
+	<section class={styles.listSection} aria-labelledby="events-list-heading" data-events-page>
 		<div class={styles.listInner}>
 			<h2 id="events-list-heading" class={styles.listHeading}>{t.eventsListHeading}</h2>
 			{
 				events.length > 0 ? (
-					<ul class={styles.list}>
-						{events.map((event) => (
-							<li>
-								<EventCard
-									title={event.title}
-									summary={event.summary}
-									location={event.location}
-									date={event.date}
-									time={event.time}
-									href={localizePath(`/events/${event.slug}/`, locale)}
-									image={fallbackEventImage}
-									imageUrl={event.imageUrl}
-									alt={event.imageAlt}
-									detailsLabel={t.eventDetails}
-									locationLabel={t.eventLocationLabel}
-									dateLabel={t.eventDateLabel}
-									timeLabel={t.eventTimeLabel}
-									headingLevel="h3"
+					<>
+						<div class={styles.filters} data-event-filters hidden>
+							<form class={styles.search} role="search" data-event-search>
+								<label class={styles.searchLabel} for="event-search">{t.eventsSearchLabel}</label>
+								<input
+									class={styles.searchInput}
+									id="event-search"
+									type="search"
+									name="q"
+									placeholder={t.eventsSearchPlaceholder}
+									autocomplete="off"
 								/>
-							</li>
-						))}
-					</ul>
+							</form>
+							{
+								categories.length > 0 ? (
+									<div class={styles.categories} role="group" aria-label={t.eventsCategoryLabel}>
+										<button
+											class={styles.category}
+											type="button"
+											data-event-category=""
+											aria-pressed="true"
+										>
+											{t.eventsCategoryAll}
+										</button>
+										{categories.map((category) => (
+											<button
+												class={styles.category}
+												type="button"
+												data-event-category={category}
+												aria-pressed="false"
+											>
+												{category}
+											</button>
+										))}
+									</div>
+								) : null
+							}
+							<p
+								class={styles.results}
+								data-event-results
+								data-results-one={t.eventsResultsOne}
+								data-results-many={t.eventsResultsMany}
+								role="status"
+								aria-live="polite"
+							></p>
+						</div>
+						<ul class={styles.list} data-event-list>
+							{events.map((event) => (
+								<li
+									data-event-item
+									data-event-category={event.type ?? ''}
+									data-event-search={[
+										event.title,
+										event.summary,
+										event.location,
+										event.type,
+										event.badge,
+										event.date,
+									]
+										.filter(Boolean)
+										.join(' ')}
+								>
+									<EventCard
+										title={event.title}
+										summary={event.summary}
+										location={event.location}
+										date={event.date}
+										time={event.time}
+										href={localizePath(`/events/${event.slug}/`, locale)}
+										image={fallbackEventImage}
+										imageUrl={event.imageUrl}
+										alt={event.imageAlt}
+										detailsLabel={t.eventDetails}
+										locationLabel={t.eventLocationLabel}
+										dateLabel={t.eventDateLabel}
+										timeLabel={t.eventTimeLabel}
+										headingLevel="h3"
+										category={event.type}
+										badge={event.badge}
+									/>
+								</li>
+							))}
+						</ul>
+						<p class={styles.empty} data-event-empty hidden>{t.eventsNoResults}</p>
+					</>
 				) : (
 					<p class={styles.empty}>{t.eventsEmpty}</p>
 				)
@@ -63,3 +129,77 @@ const events = await getSiteEvents(locale);
 		</div>
 	</section>
 </BaseLayout>
+
+<script>
+	function normalize(value: string) {
+		return value.trim().toLocaleLowerCase();
+	}
+
+	function resultsLabel(results: HTMLElement, count: number) {
+		if (count === 1) return results.dataset.resultsOne ?? '';
+		return (results.dataset.resultsMany ?? '').replace('{count}', String(count));
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-events-page]').forEach((section) => {
+		const filters = section.querySelector<HTMLElement>('[data-event-filters]');
+		const form = section.querySelector<HTMLFormElement>('[data-event-search]');
+		const input = form?.querySelector<HTMLInputElement>('input[type="search"]');
+		const buttons = [...section.querySelectorAll<HTMLButtonElement>('[data-event-category]')];
+		const items = [...section.querySelectorAll<HTMLElement>('[data-event-item]')];
+		const empty = section.querySelector<HTMLElement>('[data-event-empty]');
+		const results = section.querySelector<HTMLElement>('[data-event-results]');
+		if (!filters || !form || !input || items.length === 0) return;
+
+		filters.hidden = false;
+
+		const params = new URLSearchParams(window.location.search);
+		let category = params.get('category') ?? '';
+		input.value = params.get('q') ?? '';
+
+		const apply = () => {
+			const query = normalize(input.value);
+			let visible = 0;
+
+			for (const item of items) {
+				const haystack = normalize(item.dataset.eventSearch ?? '');
+				const itemCategory = item.dataset.eventCategory ?? '';
+				const matchesQuery = query.length === 0 || haystack.includes(query);
+				const matchesCategory = category.length === 0 || itemCategory === category;
+				const show = matchesQuery && matchesCategory;
+				item.hidden = !show;
+				if (show) visible += 1;
+			}
+
+			for (const button of buttons) {
+				button.setAttribute(
+					'aria-pressed',
+					(button.dataset.eventCategory ?? '') === category ? 'true' : 'false',
+				);
+			}
+
+			if (empty) empty.hidden = visible > 0;
+			if (results) results.textContent = resultsLabel(results, visible);
+
+			const next = new URL(window.location.href);
+			if (query) next.searchParams.set('q', input.value.trim());
+			else next.searchParams.delete('q');
+			if (category) next.searchParams.set('category', category);
+			else next.searchParams.delete('category');
+			window.history.replaceState({}, '', next);
+		};
+
+		form.addEventListener('submit', (event) => {
+			event.preventDefault();
+			apply();
+		});
+		input.addEventListener('input', apply);
+		for (const button of buttons) {
+			button.addEventListener('click', () => {
+				category = button.dataset.eventCategory ?? '';
+				apply();
+			});
+		}
+
+		apply();
+	});
+</script>

@@ -1,0 +1,212 @@
+---
+import fellowship from '../assets/images/church/fellowship.jpg';
+import PageIntro from '../components/PageIntro/PageIntro.astro';
+import VisitUs from '../components/VisitUs/VisitUs.astro';
+import {
+	CHURCH_ADDRESS,
+	CHURCH_PHONE,
+	CHURCH_PHONE_HREF,
+	CHURCH_WEBSITE,
+	SITE_TITLE,
+} from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getLocale, getMessages, localizePath } from '../i18n';
+import { contactApiKey, contactSubmitUrl } from '../lib/contact-api';
+import styles from './ContactPage.module.css';
+
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+const submitUrl = contactSubmitUrl();
+const sent = Astro.url.searchParams.get('contact') === 'sent';
+const submitFailed = Astro.url.searchParams.get('contact') === 'error';
+const formConfig = {
+	submitUrl,
+	apiKey: contactApiKey(),
+	success: t.contactSuccess,
+	submitError: t.contactSubmitError,
+	sending: t.contactSending,
+	send: t.contactSend,
+	errors: t.contactClientErrors,
+};
+---
+
+<BaseLayout title={`${t.contactTitle} | ${SITE_TITLE}`} description={t.contactDescription}>
+	<PageIntro
+		title={t.contactTitle}
+		lead={t.contactPageLead}
+		image={fellowship}
+		alt={t.galleryAlts[3]}
+	/>
+	<section class={styles.section} aria-label={t.contactTitle}>
+		<div class={styles.inner}>
+			<ul class={styles.list}>
+				<li>
+					<p class={styles.label}>{t.contactPhoneLabel}</p>
+					<a class={styles.value} href={CHURCH_PHONE_HREF}>{CHURCH_PHONE}</a>
+				</li>
+				<li>
+					<p class={styles.label}>{t.contactAddressLabel}</p>
+					<p class={styles.value}>{CHURCH_ADDRESS}</p>
+				</li>
+				<li>
+					<p class={styles.label}>{t.contactWebsiteLabel}</p>
+					<a class={styles.value} href={CHURCH_WEBSITE}>{CHURCH_WEBSITE.replace('https://', '')}</a>
+				</li>
+			</ul>
+			<a class={styles.prayerLink} href={localizePath('/prayer', locale)}>{t.prayerRequests}</a>
+		</div>
+	</section>
+	<section class={styles.section} id="contact-form" aria-labelledby="contact-form-heading">
+		<div class={styles.inner}>
+			<h2 id="contact-form-heading" class={styles.formHeading}>{t.contactFormHeading}</h2>
+			<form class={styles.form} method="post" action={submitUrl} data-contact-form>
+				<input type="hidden" name="apikey" value={contactApiKey()} />
+				<label class={styles.honeypot} aria-hidden="true">
+					Company
+					<input name="company" tabindex="-1" autocomplete="off" />
+				</label>
+				<div class={styles.field}>
+					<label class={styles.label} for="contact-name">{t.contactName}</label>
+					<input
+						class={styles.control}
+						id="contact-name"
+						name="name"
+						required
+						maxlength="120"
+						autocomplete="name"
+					/>
+				</div>
+				<div class={styles.field}>
+					<label class={styles.label} for="contact-email">{t.contactEmail}</label>
+					<input
+						class={styles.control}
+						id="contact-email"
+						name="email"
+						type="email"
+						required
+						maxlength="200"
+						autocomplete="email"
+					/>
+				</div>
+				<div class={styles.field}>
+					<label class={styles.label} for="contact-phone">{t.contactPhone}</label>
+					<input
+						class={styles.control}
+						id="contact-phone"
+						name="phone"
+						type="tel"
+						maxlength="40"
+						autocomplete="tel"
+					/>
+					<p class={styles.hint}>{t.contactPhoneOptional}</p>
+				</div>
+				<div class={styles.field}>
+					<label class={styles.label} for="contact-message">{t.contactMessage}</label>
+					<textarea
+						class:list={[styles.control, styles.textarea]}
+						id="contact-message"
+						name="message"
+						required
+						rows="5"
+						maxlength="4000"
+					></textarea>
+				</div>
+				<p class={styles.status} data-contact-status role="status" aria-live="polite">
+					{sent ? t.contactSuccess : submitFailed ? t.contactSubmitError : ''}
+				</p>
+				<div class={styles.actions}>
+					<button class={styles.button} type="submit" data-contact-submit>
+						{t.contactSend}
+					</button>
+				</div>
+			</form>
+		</div>
+		<script type="application/json" data-contact-config set:html={JSON.stringify(formConfig).replace(/</g, '\\u003c')}></script>
+	</section>
+	<VisitUs />
+</BaseLayout>
+
+<script>
+	type ContactConfig = {
+		submitUrl: string;
+		apiKey: string;
+		success: string;
+		submitError: string;
+		sending: string;
+		send: string;
+		errors: {
+			name: string;
+			nameLength: string;
+			email: string;
+			phone: string;
+			message: string;
+			messageLength: string;
+		};
+	};
+
+	const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+	const PHONE_PATTERN = /^[+0-9][0-9\s().-]{6,}$/;
+
+	function validate(form: HTMLFormElement, config: ContactConfig) {
+		const data = new FormData(form);
+		const name = String(data.get('name') ?? '').trim();
+		const email = String(data.get('email') ?? '').trim();
+		const phone = String(data.get('phone') ?? '').trim();
+		const message = String(data.get('message') ?? '').trim();
+
+		if (!name) return config.errors.name;
+		if (name.length > 120) return config.errors.nameLength;
+		if (!email || !EMAIL_PATTERN.test(email)) return config.errors.email;
+		if (phone && !PHONE_PATTERN.test(phone)) return config.errors.phone;
+		if (!message) return config.errors.message;
+		if (message.length > 4000) return config.errors.messageLength;
+		return null;
+	}
+
+	document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach((form) => {
+		const section = form.closest('section');
+		const configNode = section?.querySelector('[data-contact-config]');
+		const status = form.querySelector<HTMLElement>('[data-contact-status]');
+		const submit = form.querySelector<HTMLButtonElement>('[data-contact-submit]');
+		if (!configNode || !status || !submit) return;
+
+		const config = JSON.parse(configNode.textContent ?? '{}') as ContactConfig;
+
+		form.addEventListener('submit', async (event) => {
+			event.preventDefault();
+			const error = validate(form, config);
+			if (error) {
+				status.textContent = error;
+				return;
+			}
+
+			submit.disabled = true;
+			submit.textContent = config.sending;
+			status.textContent = '';
+
+			try {
+				const response = await fetch(config.submitUrl, {
+					method: 'POST',
+					headers: {
+						Accept: 'application/json',
+						'X-Requested-With': 'fetch',
+						apikey: config.apiKey,
+					},
+					body: new FormData(form),
+				});
+				const payload = (await response.json()) as { error?: string };
+				if (!response.ok || payload.error) {
+					status.textContent = payload.error ?? config.submitError;
+					return;
+				}
+				form.reset();
+				status.textContent = config.success;
+			} catch {
+				status.textContent = config.submitError;
+			} finally {
+				submit.disabled = false;
+				submit.textContent = config.send;
+			}
+		});
+	});
+</script>

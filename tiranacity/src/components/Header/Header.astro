@@ -8,9 +8,20 @@ import styles from './Header.module.css';
 const locale = getLocale(Astro.url);
 const t = getMessages(locale);
 const homeHref = localizePath('/', locale);
-const contactHref = `${homeHref === '/' ? '' : homeHref.replace(/\/$/, '')}/#contact`;
 const englishHref = localizePath(Astro.url.pathname, 'en');
 const albanianHref = localizePath(Astro.url.pathname, 'sq');
+const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+const links = [
+	{ href: localizePath('/events/', locale), label: t.eventsTitle },
+	{ href: localizePath('/mission', locale), label: t.missionTitle },
+	{ href: localizePath('/prayer', locale), label: t.prayerRequests },
+	{ href: localizePath('/contact', locale), label: t.contact, contact: true },
+];
+
+function isCurrent(href: string) {
+	const target = href.replace(/\/$/, '') || '/';
+	return current === target || current.startsWith(`${target}/`);
+}
 ---
 
 <header class={styles.header}>
@@ -34,6 +45,20 @@ const albanianHref = localizePath(Astro.url.pathname, 'sq');
 		<a class={styles.logoLink} href={homeHref} aria-label={SITE_TITLE}>
 			<Image class={styles.logo} src={logo} alt="" width={128} height={128} />
 		</a>
-		<a class={styles.contact} href={contactHref}>{t.contact}</a>
+		<ul class={styles.links}>
+			{
+				links.map((link) => (
+					<li>
+						<a
+							class:list={[styles.link, link.contact && styles.contact]}
+							href={link.href}
+							aria-current={isCurrent(link.href) ? 'page' : undefined}
+						>
+							{link.label}
+						</a>
+					</li>
+				))
+			}
+		</ul>
 	</nav>
 </header>

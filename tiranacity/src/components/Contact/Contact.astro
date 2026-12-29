@@ -1,20 +1,593 @@
 ---
-import { CHURCH_PHONE, CHURCH_PHONE_HREF, CHURCH_WEBSITE } from '../../consts';
 import { getLocale, getMessages } from '../../i18n';
+import {
+	cmsOrigin,
+	formatPrayerDate,
+	getCongregationPrayerBoard,
+	prayerSubmitUrl,
+	supabaseKey,
+	supabaseUrl,
+	type CongregationPrayerBoard,
+} from '../../lib/prayer-api';
 import styles from './Contact.module.css';
 
-const t = getMessages(getLocale(Astro.url));
+const locale = getLocale(Astro.url);
+const t = getMessages(locale);
+const submitUrl = prayerSubmitUrl();
+const boardConfig = {
+	supabaseUrl: supabaseUrl(),
+	supabaseKey: supabaseKey(),
+	submitUrl,
+	cmsOrigin: cmsOrigin(),
+	locale,
+	anonymous: t.prayerAnonymous,
+	urgent: t.prayerUrgent,
+	answered: t.prayerAnswered,
+	inProgress: t.prayerInProgress,
+	progressUpdate: t.prayerProgressUpdate,
+	answeredUpdate: t.prayerAnsweredUpdate,
+	until: t.prayerUntil,
+	empty: t.prayerEmpty,
+	loadError: t.prayerLoadError,
+	success: t.prayerSuccess,
+	submitError: t.prayerSubmitError,
+	sending: t.prayerSending,
+	send: t.prayerSend,
+	updateLink: t.prayerUpdateLink,
+	prayedFor: t.prayerPrayedForLabels,
+	categories: t.prayerCategoryLabels,
+	errors: t.prayerClientErrors,
+};
+
+interface Props {
+	headingLevel?: 'h1' | 'h2';
+}
+
+const { headingLevel: Heading = 'h2' } = Astro.props;
+const BoardHeading = Heading === 'h1' ? 'h2' : 'h3';
+
+let board: CongregationPrayerBoard = { requests: [], updates: [] };
+let loadError = false;
+
+try {
+	board = await getCongregationPrayerBoard();
+} catch {
+	loadError = true;
+}
+
+const sent = Astro.url.searchParams.get('prayer') === 'sent';
+const submitFailed = Astro.url.searchParams.get('prayer') === 'error';
 ---
 
-<section class={styles.section} id="contact" aria-labelledby="contact-heading">
+<section class={styles.section} id="prayer" aria-labelledby="prayer-request-heading" data-prayer-board>
 	<div class={styles.inner}>
-		<h2 id="contact-heading" class={styles.heading}>{t.contact}</h2>
-		<p class={styles.detail}>
-			{t.telLabel}{' '}
-			<a href={CHURCH_PHONE_HREF}>{CHURCH_PHONE}</a>
-		</p>
-		<p class={styles.detail}>
-			<a href={CHURCH_WEBSITE}>tiranacitychurch.com</a>
-		</p>
+		<header class={styles.intro}>
+			<Heading id="prayer-request-heading" class={styles.heading}>{t.prayerRequestHeading}</Heading>
+			<p class={styles.lead}>{t.contactLead}</p>
+		</header>
+
+		<form
+			class={styles.form}
+			method="post"
+			action={submitUrl}
+			data-prayer-form
+		>
+			<input type="hidden" name="apikey" value={supabaseKey()} />
+
+			<div class={styles.field}>
+				<label class={styles.label} for="prayer-name">{t.prayerName}</label>
+				<input
+					class={styles.control}
+					id="prayer-name"
+					name="name"
+					maxlength="120"
+					autocomplete="name"
+				/>
+			</div>
+
+			<label class={styles.check}>
+				<input type="checkbox" name="keep_name_private" />
+				{t.prayerKeepPrivate}
+			</label>
+
+			<div class={styles.field}>
+				<label class={styles.label} for="prayer-request">{t.prayerMessage}</label>
+				<textarea
+					class:list={[styles.control, styles.textarea]}
+					id="prayer-request"
+					name="request_body"
+					required
+					rows="4"
+					maxlength="4000"
+				></textarea>
+			</div>
+
+			<fieldset class={styles.fieldset}>
+				<legend class={styles.label}>{t.prayerFor}</legend>
+				<div class={styles.choices}>
+					{
+						Object.entries(t.prayerPrayedForLabels).map(([value, label]) => (
+							<label class={styles.check}>
+								<input type="radio" name="prayed_for" value={value} />
+								{label}
+							</label>
+						))
+					}
+				</div>
+			</fieldset>
+
+			<div class={styles.field}>
+				<label class={styles.label} for="prayer-category">{t.prayerCategory}</label>
+				<select class={styles.control} id="prayer-category" name="category">
+					<option value="">{t.prayerCategoryPlaceholder}</option>
+					{
+						Object.entries(t.prayerCategoryLabels).map(([value, label]) => (
+							<option value={value}>{label}</option>
+						))
+					}
+				</select>
+			</div>
+
+			<fieldset class={styles.fieldset}>
+				<legend class={styles.label}>{t.prayerVisibility}</legend>
+				<div class={styles.stack}>
+					{
+						Object.entries(t.prayerVisibilityLabels).map(([value, label]) => (
+							<label class={styles.check}>
+								<input
+									type="radio"
+									name="visibility"
+									value={value}
+									required
+									checked={value === 'pastor'}
+								/>
+								{label}
+							</label>
+						))
+					}
+				</div>
+			</fieldset>
+
+			<label class={styles.check}>
+				<input type="checkbox" name="is_urgent" />
+				{t.prayerUrgentLabel}
+			</label>
+
+			<label class={styles.check}>
+				<input type="checkbox" name="wants_follow_up" data-follow-up />
+				{t.prayerFollowUp}
+			</label>
+
+			<div class={styles.followUp} data-follow-up-fields>
+				<fieldset class={styles.fieldset}>
+					<legend class={styles.label}>{t.prayerFollowUpMethod}</legend>
+					<div class={styles.choices}>
+						{
+							Object.entries(t.prayerFollowUpLabels).map(([value, label]) => (
+								<label class={styles.check}>
+									<input
+										type="radio"
+										name="follow_up_method"
+										value={value}
+										checked={value === 'email'}
+									/>
+									{label}
+								</label>
+							))
+						}
+					</div>
+				</fieldset>
+				<div class={styles.field}>
+					<label class={styles.label} for="prayer-contact">{t.prayerContact}</label>
+					<input
+						class={styles.control}
+						id="prayer-contact"
+						name="contact"
+						autocomplete="email"
+					/>
+				</div>
+			</div>
+
+			<p class={styles.status} data-prayer-status role="status" aria-live="polite">
+				{sent ? t.prayerSuccess : submitFailed ? t.prayerSubmitError : ''}
+			</p>
+
+			<div class={styles.actions}>
+				<button class={styles.button} type="submit" data-prayer-submit>
+					{t.prayerSend}
+				</button>
+			</div>
+		</form>
+
+		<section class={styles.board} aria-labelledby="congregation-prayer-heading">
+			<BoardHeading id="congregation-prayer-heading" class={styles.boardHeading}>
+				{t.prayerBoardHeading}
+			</BoardHeading>
+			<p class={styles.boardLead}>{t.prayerBoardLead}</p>
+			<div
+				data-prayer-list
+				data-class-empty={styles.empty}
+				data-class-list={styles.list}
+				data-class-item={styles.item}
+				data-class-head={styles.itemHead}
+				data-class-name={styles.itemName}
+				data-class-flag={styles.flag}
+				data-class-meta={styles.meta}
+				data-class-body={styles.body}
+				data-class-updates={styles.updates}
+				data-class-update={styles.update}
+				data-class-update-kind={styles.updateKind}
+			>
+				{
+					loadError ? (
+						<p class={styles.empty}>{t.prayerLoadError}</p>
+					) : board.requests.length === 0 ? (
+						<p class={styles.empty}>{t.prayerEmpty}</p>
+					) : (
+						<ul class={styles.list}>
+							{board.requests.map((request) => {
+								const updates = board.updates.filter(
+									(update) => update.prayer_request_id === request.id,
+								);
+								const meta = [
+									request.prayed_for
+										? t.prayerPrayedForLabels[request.prayed_for]
+										: null,
+									request.category ? t.prayerCategoryLabels[request.category] : null,
+									`${t.prayerUntil} ${formatPrayerDate(request.expires_at, locale)}`,
+								]
+									.filter(Boolean)
+									.join(' · ');
+
+								return (
+									<li class={styles.item}>
+										<div class={styles.itemHead}>
+											<p class={styles.itemName}>
+												{request.display_name ?? t.prayerAnonymous}
+											</p>
+											{request.is_urgent ? (
+												<p class={styles.flag}>{t.prayerUrgent}</p>
+											) : null}
+											{request.status === 'answered' ? (
+												<p class={styles.flag}>{t.prayerAnswered}</p>
+											) : request.status === 'in_progress' ? (
+												<p class={styles.flag}>{t.prayerInProgress}</p>
+											) : null}
+										</div>
+										<p class={styles.meta}>{meta}</p>
+										<p class={styles.body}>{request.request_body}</p>
+										{updates.length > 0 ? (
+											<ul class={styles.updates}>
+												{updates.map((update) => (
+													<li class={styles.update}>
+														<p class={styles.updateKind}>
+															{update.kind === 'answered'
+																? t.prayerAnsweredUpdate
+																: t.prayerProgressUpdate}
+														</p>
+														<p>{update.body}</p>
+													</li>
+												))}
+											</ul>
+										) : null}
+									</li>
+								);
+							})}
+						</ul>
+					)
+				}
+			</div>
+		</section>
 	</div>
+	<script type="application/json" data-prayer-config set:html={JSON.stringify(boardConfig).replace(/</g, '\\u003c')}></script>
 </section>
+
+<script>
+	type PrayerConfig = {
+		supabaseUrl: string;
+		supabaseKey: string;
+		submitUrl: string;
+		cmsOrigin: string;
+		locale: 'en' | 'sq';
+		anonymous: string;
+		urgent: string;
+		answered: string;
+		inProgress: string;
+		progressUpdate: string;
+		answeredUpdate: string;
+		until: string;
+		empty: string;
+		loadError: string;
+		success: string;
+		submitError: string;
+		sending: string;
+		send: string;
+		updateLink: string;
+		prayedFor: Record<string, string>;
+		categories: Record<string, string>;
+		errors: {
+			request: string;
+			requestLength: string;
+			nameLength: string;
+			followUpContact: string;
+			followUpMethod: string;
+			email: string;
+			phone: string;
+		};
+	};
+
+	type PrayerRequest = {
+		id: string;
+		display_name: string | null;
+		request_body: string;
+		prayed_for: string | null;
+		category: string | null;
+		is_urgent: boolean;
+		status: string;
+		expires_at: string;
+	};
+
+	type PrayerUpdate = {
+		id: string;
+		prayer_request_id: string;
+		kind: string;
+		body: string;
+	};
+
+	const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+	const PHONE_PATTERN = /^[+0-9][0-9\s().-]{6,}$/;
+
+	const SQ_MONTHS = [
+		'janar',
+		'shkurt',
+		'mars',
+		'prill',
+		'maj',
+		'qershor',
+		'korrik',
+		'gusht',
+		'shtator',
+		'tetor',
+		'nëntor',
+		'dhjetor',
+	];
+
+	function formatDate(iso: string, locale: string) {
+		const date = new Date(iso);
+		if (locale === 'sq') {
+			return `${date.getUTCDate()} ${SQ_MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+		}
+		return new Intl.DateTimeFormat('en-GB', {
+			day: 'numeric',
+			month: 'long',
+			year: 'numeric',
+			timeZone: 'UTC',
+		}).format(date);
+	}
+
+	function validate(form: HTMLFormElement, config: PrayerConfig) {
+		const data = new FormData(form);
+		const requestBody = String(data.get('request_body') ?? '').trim();
+		const name = String(data.get('name') ?? '').trim();
+		const wantsFollowUp = data.get('wants_follow_up') === 'on';
+		const contact = String(data.get('contact') ?? '').trim();
+		const method = String(data.get('follow_up_method') ?? '').trim();
+
+		if (!requestBody) return config.errors.request;
+		if (requestBody.length > 4000) return config.errors.requestLength;
+		if (name.length > 120) return config.errors.nameLength;
+		if (wantsFollowUp) {
+			if (!contact) return config.errors.followUpContact;
+			if (method !== 'email' && method !== 'phone') return config.errors.followUpMethod;
+			if (method === 'email' && !EMAIL_PATTERN.test(contact)) return config.errors.email;
+			if (method === 'phone' && !PHONE_PATTERN.test(contact)) return config.errors.phone;
+		}
+		return null;
+	}
+
+	function renderBoard(
+		list: HTMLElement,
+		config: PrayerConfig,
+		requests: PrayerRequest[],
+		updates: PrayerUpdate[],
+	) {
+		if (requests.length === 0) {
+			list.replaceChildren();
+			const empty = document.createElement('p');
+			empty.className = list.dataset.emptyClass ?? '';
+			empty.textContent = config.empty;
+			list.append(empty);
+			return;
+		}
+
+		const ul = document.createElement('ul');
+		ul.className = list.dataset.listClass ?? '';
+
+		for (const request of requests) {
+			const item = document.createElement('li');
+			item.className = list.dataset.itemClass ?? '';
+
+			const head = document.createElement('div');
+			head.className = list.dataset.headClass ?? '';
+			const name = document.createElement('p');
+			name.className = list.dataset.nameClass ?? '';
+			name.textContent = request.display_name ?? config.anonymous;
+			head.append(name);
+
+			if (request.is_urgent) {
+				const flag = document.createElement('p');
+				flag.className = list.dataset.flagClass ?? '';
+				flag.textContent = config.urgent;
+				head.append(flag);
+			}
+			if (request.status === 'answered' || request.status === 'in_progress') {
+				const flag = document.createElement('p');
+				flag.className = list.dataset.flagClass ?? '';
+				flag.textContent =
+					request.status === 'answered' ? config.answered : config.inProgress;
+				head.append(flag);
+			}
+
+			const meta = document.createElement('p');
+			meta.className = list.dataset.metaClass ?? '';
+			meta.textContent = [
+				request.prayed_for ? config.prayedFor[request.prayed_for] : null,
+				request.category ? config.categories[request.category] : null,
+				`${config.until} ${formatDate(request.expires_at, config.locale)}`,
+			]
+				.filter(Boolean)
+				.join(' · ');
+
+			const body = document.createElement('p');
+			body.className = list.dataset.bodyClass ?? '';
+			body.textContent = request.request_body;
+
+			item.append(head, meta, body);
+
+			const requestUpdates = updates.filter(
+				(update) => update.prayer_request_id === request.id,
+			);
+			if (requestUpdates.length > 0) {
+				const updateList = document.createElement('ul');
+				updateList.className = list.dataset.updatesClass ?? '';
+				for (const update of requestUpdates) {
+					const updateItem = document.createElement('li');
+					updateItem.className = list.dataset.updateClass ?? '';
+					const kind = document.createElement('p');
+					kind.className = list.dataset.updateKindClass ?? '';
+					kind.textContent =
+						update.kind === 'answered' ? config.answeredUpdate : config.progressUpdate;
+					const text = document.createElement('p');
+					text.textContent = update.body;
+					updateItem.append(kind, text);
+					updateList.append(updateItem);
+				}
+				item.append(updateList);
+			}
+
+			ul.append(item);
+		}
+
+		list.replaceChildren(ul);
+	}
+
+	async function refreshBoard(list: HTMLElement, config: PrayerConfig) {
+		const headers = {
+			apikey: config.supabaseKey,
+			Authorization: `Bearer ${config.supabaseKey}`,
+		};
+		const base = config.supabaseUrl.replace(/\/$/, '');
+		const [requestsResponse, updatesResponse] = await Promise.all([
+			fetch(
+				`${base}/rest/v1/congregation_prayer_requests?select=id,display_name,request_body,prayed_for,category,is_urgent,status,created_at,expires_at&order=is_urgent.desc,created_at.desc`,
+				{ headers },
+			),
+			fetch(
+				`${base}/rest/v1/congregation_prayer_request_updates?select=id,prayer_request_id,kind,body,created_at&order=created_at.asc`,
+				{ headers },
+			),
+		]);
+
+		if (!requestsResponse.ok) {
+			throw new Error('load');
+		}
+
+		const requests = (await requestsResponse.json()) as PrayerRequest[];
+		const updates = updatesResponse.ok
+			? ((await updatesResponse.json()) as PrayerUpdate[])
+			: [];
+		renderBoard(list, config, requests, updates);
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-prayer-board]').forEach((section) => {
+		const configNode = section.querySelector('[data-prayer-config]');
+		const form = section.querySelector<HTMLFormElement>('[data-prayer-form]');
+		const status = section.querySelector<HTMLElement>('[data-prayer-status]');
+		const submit = section.querySelector<HTMLButtonElement>('[data-prayer-submit]');
+		const list = section.querySelector<HTMLElement>('[data-prayer-list]');
+		const followUp = section.querySelector<HTMLInputElement>('[data-follow-up]');
+		if (!configNode || !form || !status || !submit || !list) return;
+
+		const config = JSON.parse(configNode.textContent ?? '{}') as PrayerConfig;
+		list.dataset.emptyClass = list.dataset.classEmpty ?? '';
+		list.dataset.listClass = list.dataset.classList ?? '';
+		list.dataset.itemClass = list.dataset.classItem ?? '';
+		list.dataset.headClass = list.dataset.classHead ?? '';
+		list.dataset.nameClass = list.dataset.className ?? '';
+		list.dataset.flagClass = list.dataset.classFlag ?? '';
+		list.dataset.metaClass = list.dataset.classMeta ?? '';
+		list.dataset.bodyClass = list.dataset.classBody ?? '';
+		list.dataset.updatesClass = list.dataset.classUpdates ?? '';
+		list.dataset.updateClass = list.dataset.classUpdate ?? '';
+		list.dataset.updateKindClass = list.dataset.classUpdateKind ?? '';
+
+		followUp?.addEventListener('change', () => {
+			const fields = section.querySelector<HTMLElement>('[data-follow-up-fields]');
+			if (fields) fields.hidden = !followUp.checked;
+		});
+		const fields = section.querySelector<HTMLElement>('[data-follow-up-fields]');
+		if (fields && followUp) fields.hidden = !followUp.checked;
+
+		refreshBoard(list, config).catch(() => {
+			if (!list.querySelector('ul') && !list.querySelector('p')) {
+				const error = document.createElement('p');
+				error.className = list.dataset.emptyClass ?? '';
+				error.textContent = config.loadError;
+				list.append(error);
+			}
+		});
+
+		form.addEventListener('submit', async (event) => {
+			event.preventDefault();
+			const error = validate(form, config);
+			if (error) {
+				status.textContent = error;
+				return;
+			}
+
+			submit.disabled = true;
+			submit.textContent = config.sending;
+			status.textContent = '';
+
+			try {
+				const response = await fetch(config.submitUrl, {
+					method: 'POST',
+					headers: {
+						Accept: 'application/json',
+						'X-Requested-With': 'fetch',
+						apikey: config.supabaseKey,
+					},
+					body: new FormData(form),
+				});
+				const payload = (await response.json()) as {
+					error?: string;
+					id?: string;
+					token?: string;
+				};
+
+				if (!response.ok || payload.error) {
+					status.textContent = payload.error ?? config.submitError;
+					return;
+				}
+
+				form.reset();
+				if (fields) fields.hidden = true;
+				status.replaceChildren();
+				status.append(config.success);
+				if (payload.id && payload.token) {
+					status.append(' ');
+					const link = document.createElement('a');
+					link.href = `${config.cmsOrigin}/prayer/update?id=${encodeURIComponent(payload.id)}&token=${encodeURIComponent(payload.token)}`;
+					link.textContent = config.updateLink;
+					status.append(link);
+				}
+				await refreshBoard(list, config);
+			} catch {
+				status.textContent = config.submitError;
+			} finally {
+				submit.disabled = false;
+				submit.textContent = config.send;
+			}
+		});
+	});
+</script>

@@ -18,6 +18,8 @@ interface Props {
 	dateLabel: string;
 	timeLabel: string;
 	headingLevel?: 'h2' | 'h3';
+	category?: string | null;
+	badge?: string | null;
 }
 
 const {
@@ -35,6 +37,8 @@ const {
 	dateLabel,
 	timeLabel,
 	headingLevel: Heading = 'h2',
+	category,
+	badge,
 } = Astro.props;
 ---
 
@@ -53,6 +57,14 @@ const {
 		)
 	}
 	<div class={styles.body}>
+		{
+			category || badge ? (
+				<p class={styles.badges}>
+					{category ? <span class={styles.badge}>{category}</span> : null}
+					{badge && badge !== category ? <span class={styles.badge}>{badge}</span> : null}
+				</p>
+			) : null
+		}
 		<ul class={styles.meta}>
 			<li>
 				<svg class={styles.icon} viewBox="0 0 16 20" aria-hidden="true" focusable="false">

@@ -6,7 +6,7 @@ import styles from './PrayerGroups.module.css';
 
 const locale = getLocale(Astro.url);
 const t = getMessages(locale);
-const contactHref = `${localizePath('/', locale).replace(/\/$/, '')}/#contact`;
+const prayerHref = localizePath('/prayer', locale);
 ---
 
 <section class={styles.section} aria-labelledby="prayer-heading">
@@ -25,7 +25,7 @@ const contactHref = `${localizePath('/', locale).replace(/\/$/, '')}/#contact`;
 					<cite>{t.prayerCite}</cite>
 				</footer>
 			</blockquote>
-			<a class={styles.button} href={contactHref}>{t.join}</a>
+			<a class={styles.button} href={prayerHref}>{t.join}</a>
 		</div>
 		<Image
 			class={styles.image}

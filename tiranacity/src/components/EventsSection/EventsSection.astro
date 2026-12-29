@@ -33,6 +33,8 @@ const events = (await getSiteEvents(locale)).slice(0, 3);
 								dateLabel={t.eventDateLabel}
 								timeLabel={t.eventTimeLabel}
 								headingLevel="h3"
+								category={event.type}
+								badge={event.badge}
 							/>
 						</li>
 					))}
